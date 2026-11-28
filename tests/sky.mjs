@@ -45,4 +45,8 @@ assert.ok(lit.indexOf('cloudCover.value') < lit.indexOf('updateEnvironment()'), 
 assert.match(html, /skyMat\.uniforms\.cloudTime\.value \+= dt \* windFactor\(\)/);
 for (const [name, T] of Object.entries(TIMES)) assert.ok(T.cloudLit.every((v, i) => v >= T.cloudShade[i]), `${name}: clouds lit on the sun side`);
 assert.ok(Math.max(...TIMES.night.cloudLit) < 0.1, 'night clouds stay dark');
-console.log('PASS: sun glow and disc by time of day, none at night; reflections see ground; probe re-filtered only on change; weather-driven cloud layer');
+// Rain (Live weather) wets the paving: darker and glossier, dry values kept.
+assert.match(lit, /const wet = wx \? Math\.min\(1, \(wx\.rain \|\| 0\) \* 1\.25\) : 0;/);
+assert.match(lit, /e\.material\.roughness = e\.roughness \* \(1 - 0\.6 \* wet\)/);
+assert.match(html, /m\?\.userData\?\.pavement && !seen\.has\(m\)\) \{ seen\.add\(m\); wetPaving\.push\(\{ material: m, roughness: m\.roughness, color: m\.color\.clone\(\) \}\)/);
+console.log('PASS: sun glow and disc by time of day, none at night; reflections see ground; probe re-filtered only on change; weather-driven cloud layer; wet paving in the rain');

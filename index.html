@@ -1307,6 +1307,9 @@ let storefrontFX = null;
 // The model's tall street lights: pools of light at dusk and night (desktop)
 // and lenses dimmed by day (scripts/street-lights.js).
 let streetPools = null;
+// Paving that darkens and turns glossy in the rain (Live weather): the
+// pavement finishes from scripts/pavement.js, with their dry values.
+const wetPaving = [];
 // canopyGlowMaterials declared above (line ~798); reused here
 // 'live' follows the real clock and weather at the store (default); day,
 // golden and night are the fixed presets.
@@ -1383,6 +1386,9 @@ function renderLighting() {
     glow.emissiveIntensity = 0.12 + 0.55 * w.golden + 2.1 * w.night;
   });
   if (storefrontFX) storefrontFX.applyLighting(w);
+  // Wet paving in the rain: darker and glossier (roughness down, colour down).
+  const wet = wx ? Math.min(1, (wx.rain || 0) * 1.25) : 0;
+  wetPaving.forEach(e => { e.material.roughness = e.roughness * (1 - 0.6 * wet); e.material.color.copy(e.color).multiplyScalar(1 - 0.32 * wet); });
   if (streetPools) {
     const L = streetLightLevels(w);
     streetPools.lights.forEach(light => light.intensity = L.light);
@@ -2366,6 +2372,8 @@ try {
       webgl2: renderer.capabilities.isWebGL2
     });
     console.info(`Pavement textured: ${pv.lotTriangles} lot triangles in ${pv.lotMeshes} mesh(es), ${pv.walks} walk, ${pv.curbs} curb and ${pv.roads} road meshes.`);
+    const seen = new Set();
+    root.traverse(o => { const m = o.material; if (o.isMesh && m?.userData?.pavement && !seen.has(m)) { seen.add(m); wetPaving.push({ material: m, roughness: m.roughness, color: m.color.clone() }); } });
   } catch (err) { console.warn('Could not texture the pavement', err); }
   // Lawn finish on the model's grass cells (scripts/lawn.js).
   try { console.info(`Lawn finish on ${applyLawn(root)} material(s).`); }

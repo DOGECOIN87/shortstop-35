@@ -149,6 +149,8 @@ grass areas, not surveyed.
   the lens vertices; each gets a shadowless downward spot light on desktop, so
   the road, kerbs and lawns get pools of light at dusk and night, and the
   lenses dim by day instead of shining at full strength.
+- **Rain**: in Live mode the paving (lot, walks, curbs, roads) darkens and
+  turns glossy with the observed rain, and the cloud layer closes in grey.
 - **Reflections**: the reflection probe now sees ground below the horizon (in
   the time of day's colour) instead of a second copy of the sky, so glass, car
   paint and steel reflect a lot rather than glowing from below. It is
