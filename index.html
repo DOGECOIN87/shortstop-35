@@ -445,32 +445,32 @@
 { "imports": {
   "three": "./vendor/three.module.js",
   "three/addons/": "./vendor/jsm/",
-  "./scripts/block-wall.js": "./scripts/block-wall.js?v=78f7714082",
-  "./scripts/car-wash.js": "./scripts/car-wash.js?v=78f7714082",
-  "./scripts/cinematic.js": "./scripts/cinematic.js?v=78f7714082",
-  "./scripts/interior.js": "./scripts/interior.js?v=78f7714082",
-  "./scripts/lawn.js": "./scripts/lawn.js?v=78f7714082",
-  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=78f7714082",
-  "./scripts/north-yard.js": "./scripts/north-yard.js?v=78f7714082",
-  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=78f7714082",
-  "./scripts/pavement.js": "./scripts/pavement.js?v=78f7714082",
-  "./scripts/post-blur.js": "./scripts/post-blur.js?v=78f7714082",
-  "./scripts/reference-close.js": "./scripts/reference-close.js?v=78f7714082",
-  "./scripts/reference-design.js": "./scripts/reference-design.js?v=78f7714082",
-  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=78f7714082",
-  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=78f7714082",
-  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=78f7714082",
-  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=78f7714082",
-  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=78f7714082",
-  "./scripts/station-details.js": "./scripts/station-details.js?v=78f7714082",
-  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=78f7714082",
-  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=78f7714082",
-  "./scripts/storefront.js": "./scripts/storefront.js?v=78f7714082",
-  "./scripts/street-lights.js": "./scripts/street-lights.js?v=78f7714082",
-  "./scripts/sun-position.js": "./scripts/sun-position.js?v=78f7714082",
-  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=78f7714082",
-  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=78f7714082",
-  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=78f7714082"
+  "./scripts/block-wall.js": "./scripts/block-wall.js?v=02f3371c7a",
+  "./scripts/car-wash.js": "./scripts/car-wash.js?v=02f3371c7a",
+  "./scripts/cinematic.js": "./scripts/cinematic.js?v=02f3371c7a",
+  "./scripts/interior.js": "./scripts/interior.js?v=02f3371c7a",
+  "./scripts/lawn.js": "./scripts/lawn.js?v=02f3371c7a",
+  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=02f3371c7a",
+  "./scripts/north-yard.js": "./scripts/north-yard.js?v=02f3371c7a",
+  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=02f3371c7a",
+  "./scripts/pavement.js": "./scripts/pavement.js?v=02f3371c7a",
+  "./scripts/post-blur.js": "./scripts/post-blur.js?v=02f3371c7a",
+  "./scripts/reference-close.js": "./scripts/reference-close.js?v=02f3371c7a",
+  "./scripts/reference-design.js": "./scripts/reference-design.js?v=02f3371c7a",
+  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=02f3371c7a",
+  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=02f3371c7a",
+  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=02f3371c7a",
+  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=02f3371c7a",
+  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=02f3371c7a",
+  "./scripts/station-details.js": "./scripts/station-details.js?v=02f3371c7a",
+  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=02f3371c7a",
+  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=02f3371c7a",
+  "./scripts/storefront.js": "./scripts/storefront.js?v=02f3371c7a",
+  "./scripts/street-lights.js": "./scripts/street-lights.js?v=02f3371c7a",
+  "./scripts/sun-position.js": "./scripts/sun-position.js?v=02f3371c7a",
+  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=02f3371c7a",
+  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=02f3371c7a",
+  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=02f3371c7a"
 } }
 </script>
 
@@ -541,10 +541,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 // ?post=0 renders straight to the canvas; WebGL1 always does.
 let post = null;
 if (renderer.capabilities.isWebGL2 && new URLSearchParams(location.search).get('post') !== '0') {
-  // Ambient occlusion: desktop only, and off until it is tuned (?ao=1 previews
-  // it, ?ao=view shows the occlusion term alone).
+  // Ambient occlusion (contact shadows on the ground): desktop only; ?ao=0
+  // turns it off, ?ao=view shows the occlusion term alone.
   const aoParam = new URLSearchParams(location.search).get('ao');
-  try { post = createPostPipeline(renderer, { samples: mobileRendering ? 2 : 4, ao: !mobileRendering && (aoParam === '1' || aoParam === 'view') }); if (aoParam === 'view') post.showAO(true); }
+  try { post = createPostPipeline(renderer, { samples: mobileRendering ? 2 : 4, ao: !mobileRendering && aoParam !== '0' }); if (aoParam === 'view') post.showAO(true); }
   catch (err) { console.warn('Post-processing unavailable; rendering directly', err); post = null; }
 }
 const postSize = new THREE.Vector2();

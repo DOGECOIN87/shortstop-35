@@ -154,8 +154,10 @@ grass areas, not surveyed.
   paint and steel reflect a lot rather than glowing from below. It is
   re-filtered only when the sky or the sun's direction changes.
 - **Ambient occlusion** (`scripts/post-blur.js`, desktop only): contact
-  shadows from the depth buffer at half resolution. Off until it is tuned;
-  preview with `?ao=1`, or see the occlusion term alone with `?ao=view`.
+  shadows on the ground from the depth buffer at half resolution -- under
+  cars, round the pump islands, bollards and curbs, at the foot of walls.
+  Only upward-facing surfaces darken, so walls, fascias and signs with small
+  trim stay clean. `?ao=0` turns it off; `?ao=view` shows the term alone.
 - `?debug` also exposes `window.__debugShot(view, time)` and
   `window.__holdFrames` for still screenshots on slow machines.
 Tests: `tests/lawn.mjs`, `tests/sky.mjs`, `tests/street-lights.mjs`, `tests/ambient-occlusion.mjs`.
