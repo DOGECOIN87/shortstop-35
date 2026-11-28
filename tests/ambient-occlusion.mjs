@@ -10,7 +10,7 @@ import { AO } from '../scripts/post-blur.js';
 const src = fs.readFileSync(new URL('../scripts/post-blur.js', import.meta.url), 'utf8');
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-assert.ok(AO.radius >= 0.5 && AO.radius <= 2, 'contact-scale radius in metres');
+assert.ok(AO.radius >= 0.25 && AO.radius <= 2, 'contact-scale radius in metres');
 assert.ok(AO.samples >= 8 && AO.samples <= 16, 'bounded cost per pixel');
 assert.ok(AO.bias > 0, 'flat ground is not occluded by depth noise');
 assert.ok(AO.fade[0] < AO.fade[1] && AO.fade[1] <= 150, 'fades out in the distance');

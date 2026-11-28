@@ -445,31 +445,31 @@
 { "imports": {
   "three": "./vendor/three.module.js",
   "three/addons/": "./vendor/jsm/",
-  "./scripts/block-wall.js": "./scripts/block-wall.js?v=edd40eb932",
-  "./scripts/car-wash.js": "./scripts/car-wash.js?v=edd40eb932",
-  "./scripts/cinematic.js": "./scripts/cinematic.js?v=edd40eb932",
-  "./scripts/interior.js": "./scripts/interior.js?v=edd40eb932",
-  "./scripts/lawn.js": "./scripts/lawn.js?v=edd40eb932",
-  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=edd40eb932",
-  "./scripts/north-yard.js": "./scripts/north-yard.js?v=edd40eb932",
-  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=edd40eb932",
-  "./scripts/pavement.js": "./scripts/pavement.js?v=edd40eb932",
-  "./scripts/post-blur.js": "./scripts/post-blur.js?v=edd40eb932",
-  "./scripts/reference-close.js": "./scripts/reference-close.js?v=edd40eb932",
-  "./scripts/reference-design.js": "./scripts/reference-design.js?v=edd40eb932",
-  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=edd40eb932",
-  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=edd40eb932",
-  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=edd40eb932",
-  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=edd40eb932",
-  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=edd40eb932",
-  "./scripts/station-details.js": "./scripts/station-details.js?v=edd40eb932",
-  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=edd40eb932",
-  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=edd40eb932",
-  "./scripts/storefront.js": "./scripts/storefront.js?v=edd40eb932",
-  "./scripts/sun-position.js": "./scripts/sun-position.js?v=edd40eb932",
-  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=edd40eb932",
-  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=edd40eb932",
-  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=edd40eb932"
+  "./scripts/block-wall.js": "./scripts/block-wall.js?v=909dc537a7",
+  "./scripts/car-wash.js": "./scripts/car-wash.js?v=909dc537a7",
+  "./scripts/cinematic.js": "./scripts/cinematic.js?v=909dc537a7",
+  "./scripts/interior.js": "./scripts/interior.js?v=909dc537a7",
+  "./scripts/lawn.js": "./scripts/lawn.js?v=909dc537a7",
+  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=909dc537a7",
+  "./scripts/north-yard.js": "./scripts/north-yard.js?v=909dc537a7",
+  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=909dc537a7",
+  "./scripts/pavement.js": "./scripts/pavement.js?v=909dc537a7",
+  "./scripts/post-blur.js": "./scripts/post-blur.js?v=909dc537a7",
+  "./scripts/reference-close.js": "./scripts/reference-close.js?v=909dc537a7",
+  "./scripts/reference-design.js": "./scripts/reference-design.js?v=909dc537a7",
+  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=909dc537a7",
+  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=909dc537a7",
+  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=909dc537a7",
+  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=909dc537a7",
+  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=909dc537a7",
+  "./scripts/station-details.js": "./scripts/station-details.js?v=909dc537a7",
+  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=909dc537a7",
+  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=909dc537a7",
+  "./scripts/storefront.js": "./scripts/storefront.js?v=909dc537a7",
+  "./scripts/sun-position.js": "./scripts/sun-position.js?v=909dc537a7",
+  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=909dc537a7",
+  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=909dc537a7",
+  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=909dc537a7"
 } }
 </script>
 
@@ -565,16 +565,30 @@ controls.maxDistance = 400;
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite:false, fog:false,
   uniforms: { top:{ value:new THREE.Color(0x3d6fb8) }, mid:{ value:new THREE.Color(0x87b5e0) }, bot:{ value:new THREE.Color(0xdfe9f2) },
-    sunDir:{ value:new THREE.Vector3(0.5, 0.6, 0.3).normalize() }, halo:{ value:new THREE.Color(0, 0, 0) }, ground:{ value:new THREE.Color(0, 0, 0) }, groundMix:{ value:0 } },
+    sunDir:{ value:new THREE.Vector3(0.5, 0.6, 0.3).normalize() }, halo:{ value:new THREE.Color(0, 0, 0) }, ground:{ value:new THREE.Color(0, 0, 0) }, groundMix:{ value:0 },
+    cloudCover:{ value:0.28 }, cloudTime:{ value:0 }, cloudLit:{ value:new THREE.Color(1, 1, 1) }, cloudShade:{ value:new THREE.Color(0.66, 0.7, 0.78) } },
   vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   // Gradient sky with a glow, corona and disc around the sun (halo: their
   // colour for the time of day; 0 at night) and a pale band at the horizon.
   // groundMix > 0 paints the lower half as ground: used only for the
   // reflection probe, so shiny surfaces reflect a lot, not a second sky.
-  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bot; uniform vec3 sunDir; uniform vec3 halo; uniform vec3 ground; uniform float groundMix; varying vec3 vP;' +
+  // Clouds: drifting fBm on a plane overhead, lit on the sun's side, their
+  // cover from the weather (cloudCover 0 clear .. 1 overcast).
+  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bot; uniform vec3 sunDir; uniform vec3 halo; uniform vec3 ground; uniform float groundMix;' +
+    'uniform float cloudCover; uniform float cloudTime; uniform vec3 cloudLit; uniform vec3 cloudShade; varying vec3 vP;' +
+    'float skH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }' +
+    'float skN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(skH(i), skH(i + vec2(1.0, 0.0)), f.x), mix(skH(i + vec2(0.0, 1.0)), skH(i + vec2(1.0, 1.0)), f.x), f.y); }' +
+    'float skF(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * skN(p); p = p * 2.03 + vec2(17.0, 9.0); a *= 0.5; } return s; }' +
     'void main(){ vec3 d = normalize(vP); float h = d.y; vec3 c = h > 0.12 ? mix(mid, top, smoothstep(0.12, 0.65, h)) : mix(bot, mid, smoothstep(-0.08, 0.12, h));' +
     ' float mu = max(dot(d, normalize(sunDir)), 0.0);' +
     ' c = mix(c, bot, smoothstep(0.06, 0.0, abs(h - 0.015)) * 0.25);' +
+    ' if (h > 0.0 && cloudCover > 0.0) {' +
+    '  vec2 cp = d.xz / (h + 0.08) * 0.9 + vec2(cloudTime * 0.012, cloudTime * 0.004);' +
+    '  float n = skF(cp), thr = 0.72 - 0.42 * cloudCover;' +
+    '  float cl = smoothstep(thr, thr + 0.18, n) * smoothstep(0.0, 0.14, h);' +
+    '  vec3 cc = mix(cloudLit, cloudShade, smoothstep(thr, thr + 0.45, n) * (1.0 - 0.6 * mu));' +
+    '  c = mix(c, cc, cl * 0.92);' +
+    ' }' +
     ' c += halo * (0.22 * pow(mu, 5.0) + 0.5 * pow(mu, 40.0) + 0.9 * pow(mu, 400.0) + 3.0 * smoothstep(0.99985, 0.99992, mu));' +
     ' c = mix(c, ground, groundMix * smoothstep(0.0, -0.06, h));' +
     ' gl_FragColor = vec4(c, 1.0); }'
@@ -1080,22 +1094,9 @@ function shrub(x, z) {
   b.position.set(x, 0.42, z); b.scale.y = 0.75; b.castShadow = true; world.add(b);
 }
 shrub(18.6, -14); shrub(18.6, -4); shrub(18.6, 6); shrub(18.6, 18); shrub(18.4, -24); shrub(-14, 33.4); shrub(10, 33.4);
-// drifting clouds
+// Clouds are drawn by the sky shader (drifting cloud layer, cover from the
+// weather); the old low sphere-cluster clouds are gone.
 const clouds = [];
-{
-  const cm = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:1, transparent:true, opacity:0.88 });
-  for (let i = 0; i < 9; i++) {
-    const g = new THREE.Group();
-    const n = 3 + (Math.random() * 3 | 0);
-    for (let j = 0; j < n; j++) {
-      const s = new THREE.Mesh(new THREE.SphereGeometry(2.4 + Math.random() * 2.6, 9, 7), cm);
-      s.position.set(j * 3.1 - n * 1.4, Math.random() * 0.8, Math.random() * 1.6);
-      s.scale.y = 0.42; g.add(s);
-    }
-    g.position.set(-160 + Math.random() * 300, 42 + Math.random() * 16, -120 + Math.random() * 220);
-    scene.add(g); clouds.push(g);
-  }
-}
 
 /* ================= VEHICLES ================= */
 const vehGlass = new THREE.MeshPhysicalMaterial({ color:0x1c2733, roughness:0.06, metalness:0.2, clearcoat:1 });
@@ -1287,9 +1288,9 @@ tlDots.forEach((d, i) => { d.material.emissiveIntensity = (i % 3 === 2) ? 0.9 : 
 
 /* ================= TIME OF DAY ================= */
 const TIMES = {
-  day:    { sky:[0x3d6fb8, 0x87b5e0, 0xdfe9f2], fog:0x87b5e0, bg:0x87b5e0, sun:2.3, sunPos:[38,46,24],  sunCol:0xffffff, hemi:0.55, exp:1.06, panel:0.05, lamp:0.15, glass:0.0,  head:0.25, stars:0, sign:0.0, interior:0.05, halo:[0.95,0.9,0.75], ground:[0.42,0.41,0.37] },
-  golden: { sky:[0x51628f, 0xe99a5f, 0xf7c489], fog:0xe0a06a, bg:0xe99a5f, sun:1.65, sunPos:[-52,12,20], sunCol:0xffb066, hemi:0.32, exp:1.02, panel:0.8,  lamp:1.3,  glass:0.5,  head:0.9,  stars:0, sign:0.3, interior:0.55, halo:[1.5,0.72,0.3], ground:[0.3,0.22,0.15] },
-  night:  { sky:[0x02040c, 0x0a1a30, 0x12233e], fog:0x0a1a30, bg:0x0a1a30, sun:0.45, sunPos:[-24,38,-16], sunCol:0x9db8ff, hemi:0.4, exp:1.18, panel:1.7,  lamp:2.4,  glass:1.0,  head:1.8,  stars:1, sign:0.55, interior:1.0, halo:[0,0,0], ground:[0.012,0.014,0.02] }
+  day:    { sky:[0x3d6fb8, 0x87b5e0, 0xdfe9f2], fog:0x87b5e0, bg:0x87b5e0, sun:2.3, sunPos:[38,46,24],  sunCol:0xffffff, hemi:0.55, exp:1.06, panel:0.05, lamp:0.15, glass:0.0,  head:0.25, stars:0, sign:0.0, interior:0.05, halo:[0.95,0.9,0.75], ground:[0.42,0.41,0.37], cloudLit:[0.97,0.97,0.98], cloudShade:[0.64,0.68,0.76] },
+  golden: { sky:[0x51628f, 0xe99a5f, 0xf7c489], fog:0xe0a06a, bg:0xe99a5f, sun:1.65, sunPos:[-52,12,20], sunCol:0xffb066, hemi:0.32, exp:1.02, panel:0.8,  lamp:1.3,  glass:0.5,  head:0.9,  stars:0, sign:0.3, interior:0.55, halo:[1.5,0.72,0.3], ground:[0.3,0.22,0.15], cloudLit:[1.0,0.66,0.42], cloudShade:[0.38,0.31,0.38] },
+  night:  { sky:[0x02040c, 0x0a1a30, 0x12233e], fog:0x0a1a30, bg:0x0a1a30, sun:0.45, sunPos:[-24,38,-16], sunCol:0x9db8ff, hemi:0.4, exp:1.18, panel:1.7,  lamp:2.4,  glass:1.0,  head:1.8,  stars:1, sign:0.55, interior:1.0, halo:[0,0,0], ground:[0.012,0.014,0.02], cloudLit:[0.035,0.045,0.07], cloudShade:[0.012,0.018,0.03] }
 };
 let pumpPanelMaterial;
 let canopyUndersideMaterial;
@@ -1388,8 +1389,14 @@ function renderLighting() {
   skyMat.uniforms.sunDir.value.set(...sunVec).normalize();
   skyMat.uniforms.halo.value.setRGB(...T.halo.map(v => v * (1 - haze)));
   skyMat.uniforms.ground.value.setRGB(...T.ground);
+  // Cloud layer: fair-weather cumulus on the presets, the observed cover live;
+  // greyer under rain and heavy cloud.
+  const greyCloud = wx ? Math.max(wx.rain, wx.cloud * 0.6) : 0;
+  skyMat.uniforms.cloudCover.value = wx ? Math.min(1, 0.12 + 0.88 * Math.max(wx.cloud, wx.rain)) : 0.28;
+  skyMat.uniforms.cloudLit.value.setRGB(...T.cloudLit.map((v, i) => v + ([0.62, 0.64, 0.66][i] * (T.cloudLit[0] > 0.2 ? 1 : 0.06) - v) * greyCloud));
+  skyMat.uniforms.cloudShade.value.setRGB(...T.cloudShade.map((v, i) => v + ([0.42, 0.44, 0.47][i] * (T.cloudLit[0] > 0.2 ? 1 : 0.06) - v) * greyCloud));
   // Re-filter the reflections when the sky changes (sun direction to ~3 degrees).
-  const key = [...T.sky, ...T.halo.map(v => (v * (1 - haze)).toFixed(2)), ...T.ground.map(v => v.toFixed(3)), ...skyMat.uniforms.sunDir.value.toArray().map(v => v.toFixed(2))].join(',');
+  const key = [...T.sky, ...T.halo.map(v => (v * (1 - haze)).toFixed(2)), ...T.ground.map(v => v.toFixed(3)), ...skyMat.uniforms.sunDir.value.toArray().map(v => v.toFixed(2)), (wx ? wx.cloud : -1)].join(',');
   if (key !== envKey) { envKey = key; updateEnvironment(); }
   hemi.intensity = baseHemi = T.hemi;
   renderer.toneMappingExposure = T.exp;
@@ -1402,8 +1409,6 @@ function renderLighting() {
   starMat.opacity = T.stars;
   signGlowMats.forEach(m => m.emissiveIntensity = T.sign);
   // Clouds: fewer on clear days, greyer under overcast and rain.
-  const cloudMat = clouds[0]?.children[0]?.material;
-  if (cloudMat) cloudMat.color.setHex(wx ? lerpHex(0xffffff, 0x8f969e, Math.max(wx.rain, wx.cloud * 0.6)) : 0xffffff);
   cloudCount = wx ? Math.round(clouds.length * Math.max(0.15, wx.cloud)) : clouds.length;
   lightingPhase = w.night > 0.5 ? 'night' : w.golden > 0.5 ? 'golden' : 'day';
   document.querySelectorAll('.stage').forEach(s => s.dataset.time = lightingPhase);
@@ -1667,11 +1672,7 @@ function tick() {
   }
   updateTraffic(dt);
   updateTour(dt);
-  clouds.forEach((c, i) => {
-    c.visible=camera.position.y<35&&i<cloudCount; // Keep aerial views unobstructed; cover follows the weather.
-    c.position.x += dt * (0.5 + i * 0.07);
-    if (c.position.x > 200) c.position.x = -200;
-  });
+  skyMat.uniforms.cloudTime.value += dt * windFactor(); // cloud layer drifts with the wind
   controls.update();
   hotspots.forEach(h => {
     projV.copy(h.pos);

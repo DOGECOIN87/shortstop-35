@@ -23,9 +23,9 @@ export const LAWN = Object.freeze({
   // (0.715) is shrub foliage and keeps its flat colour.
   cellMin: 0.703, cellMax: 0.711,
   // Straw tint of the dry patches (linear RGB) and how far they go toward it.
-  dry: Object.freeze([0.34, 0.29, 0.12]), dryAmount: 0.42,
+  dry: Object.freeze([0.34, 0.29, 0.12]), dryAmount: 0.5,
   // Brightness swings of patches, clumps, tufts and blades (fractions).
-  patch: 0.16, clump: 0.14, tuft: 0.1, blade: 0.16
+  patch: 0.22, clump: 0.16, tuft: 0.1, blade: 0.16
 });
 
 export const LAWN_GLSL = /* glsl */`

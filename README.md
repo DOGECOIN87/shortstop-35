@@ -134,7 +134,9 @@ grass areas, not surveyed.
   shrubs and other ground colours keep their own look.
 - **Sky**: a soft glow, corona and small disc around the sun, white by day,
   orange at golden hour, none at night, dimmed by cloud, rain and fog; a pale
-  band along the horizon.
+  band along the horizon. Clouds are a drifting layer in the sky shader (lit
+  on the sun's side, coloured by the time of day, cover from the live weather;
+  fair-weather cumulus on the presets) instead of the low sphere clusters.
 - **Reflections**: the reflection probe now sees ground below the horizon (in
   the time of day's colour) instead of a second copy of the sky, so glass, car
   paint and steel reflect a lot rather than glowing from below. It is

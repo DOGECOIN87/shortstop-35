@@ -36,4 +36,13 @@ assert.match(lit, /skyMat\.uniforms\.sunDir\.value\.set\(\.\.\.sunVec\)\.normali
 assert.match(lit, /T\.halo\.map\(v => v \* \(1 - haze\)\)/);
 assert.ok(lit.indexOf('sun.position.set(...sunVec)') < lit.indexOf('updateEnvironment()'), 'probe filtered after the sun moves');
 assert.match(lit, /sunDir\.value\.toArray\(\)\.map\(v => v\.toFixed\(2\)\)/, 'sun direction rounded in the probe key');
-console.log('PASS: sun glow and disc by time of day, none at night; reflections see ground; probe re-filtered only on change');
+// Clouds: a drifting layer in the sky shader (the low sphere clusters are gone),
+// lit on the sun's side, cover from the weather, dark at night.
+assert.match(html, /float n = skF\(cp\), thr = 0\.72 - 0\.42 \* cloudCover;/);
+assert.match(html, /const clouds = \[\];\n/); assert.ok(!/SphereGeometry\(2\.4 \+ Math\.random\(\)/.test(html), 'no sphere-cluster clouds');
+assert.match(lit, /cloudCover\.value = wx \? Math\.min\(1, 0\.12 \+ 0\.88 \* Math\.max\(wx\.cloud, wx\.rain\)\) : 0\.28/);
+assert.ok(lit.indexOf('cloudCover.value') < lit.indexOf('updateEnvironment()'), 'reflections see the current clouds');
+assert.match(html, /skyMat\.uniforms\.cloudTime\.value \+= dt \* windFactor\(\)/);
+for (const [name, T] of Object.entries(TIMES)) assert.ok(T.cloudLit.every((v, i) => v >= T.cloudShade[i]), `${name}: clouds lit on the sun side`);
+assert.ok(Math.max(...TIMES.night.cloudLit) < 0.1, 'night clouds stay dark');
+console.log('PASS: sun glow and disc by time of day, none at night; reflections see ground; probe re-filtered only on change; weather-driven cloud layer');
