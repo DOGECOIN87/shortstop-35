@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from '../vendor/three.module.js';
 import { MeshoptDecoder } from '../vendor/jsm/libs/meshopt_decoder.module.js';
-import { LAWN, patchLawnMaterial, applyLawn } from '../scripts/lawn.js';
+import { LAWN, FOLIAGE, patchLawnMaterial, applyLawn } from '../scripts/lawn.js';
 import { PAVEMENT } from '../scripts/pavement.js';
 
 const inLawn = u => u > LAWN.cellMin && u < LAWN.cellMax;
@@ -61,6 +61,23 @@ assert.ok(!inLawn(0.715) && !inLawn(0.699), 'shrub foliage and the grey cell nex
 assert.ok(inLawn(0.707), 'scripts/north-yard.js lawns (u = 0.707) get the finish too');
 const others = Object.keys(area).filter(u => inLawn(+u));
 assert.deepEqual(others, ['0.707'], 'exactly one palette cell is lawn');
+// The trees' foliage: instanced blobs of the ground material in the 0.715 cell.
+{
+  const inFoliage = u => u > FOLIAGE.cellMin && u < FOLIAGE.cellMax;
+  assert.ok(FOLIAGE.cellMin >= LAWN.cellMax, 'lawn and foliage cells do not overlap');
+  let blobs = 0;
+  for (const node of gltf.nodes) {
+    const inst = node.extensions?.EXT_mesh_gpu_instancing;
+    if (node.mesh === undefined || !inst) continue;
+    for (const prim of gltf.meshes[node.mesh].primitives) {
+      if (gltf.materials[prim.material].name !== LAWN.material) continue;
+      const uv = attr(prim.attributes.TEXCOORD_0);
+      if (inFoliage(uv[0]) && inFoliage(uv[uv.length - 2])) blobs += gltf.accessors[inst.attributes.TRANSLATION].count;
+    }
+  }
+  assert.ok(blobs >= 20, `foliage blobs found (${blobs})`);
+  assert.ok(!inFoliage(PAVEMENT.lotCell) && !inFoliage(0.707), 'concrete and lawn are not foliage');
+}
 
 // --- the material patch -----------------------------------------------------------
 {
@@ -81,6 +98,17 @@ assert.deepEqual(others, ['0.707'], 'exactly one palette cell is lawn');
   assert.ok(!/texture2D\(|texture\(/.test(sh.fragmentShader.split('#include <map_fragment>')[1]), 'nothing sampled from a texture: no repeat');
   assert.equal(sh.uniforms.lnCellMin.value, LAWN.cellMin); assert.equal(sh.uniforms.lnBlade.value, LAWN.blade);
   assert.match(m.customProgramCacheKey(), /lawn/);
+  // foliage: matt, bumped normal and darker undersides, after the right chunks
+  const full = {
+    uniforms: {}, vertexShader: '#include <common>\nvoid main(){\n#include <begin_vertex>\n}',
+    fragmentShader: '#include <common>\nvoid main(){\n#include <map_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_begin>\n#include <normal_fragment_maps>\n}'
+  };
+  m.onBeforeCompile(full);
+  const f = full.fragmentShader;
+  assert.ok(f.indexOf('roughnessFactor = fgRough') > f.indexOf('#include <roughnessmap_fragment>'), 'matt foliage after the palette roughness');
+  assert.ok(f.indexOf('lnPerturb(-vViewPosition') > f.indexOf('#include <normal_fragment_maps>'), 'bumped after the normal is set');
+  assert.ok(f.indexOf('float fgOn = 0.0') < f.indexOf('if (fgOn > 0.5) roughnessFactor'), 'foliage flag declared first');
+  assert.equal(full.uniforms.fgRough.value, FOLIAGE.roughness); assert.ok(FOLIAGE.roughness > 0.8);
   // the dry tint is a straw colour darker than white and warmer than the grass
   const [r, g, b] = LAWN.dry; assert.ok(r > b && g > b && r < 1);
 }
@@ -102,4 +130,4 @@ assert.deepEqual(others, ['0.707'], 'exactly one palette cell is lawn');
   assert.ok(pv > 0 && ln > pv, 'lawn after pavement');
   assert.match(html, /try \{ console\.info\(`Lawn finish on \$\{applyLawn\(root\)\}/);
 }
-console.log(`PASS: lawn finish on the lawn cell only (${lawnArea.toFixed(0)} m2 of the real model), world-metre turf with no texture repeat`);
+console.log(`PASS: lawn finish on the lawn cell only (${lawnArea.toFixed(0)} m2 of the real model), world-metre turf with no texture repeat; matt, bumped leaf clumps on the tree foliage`);

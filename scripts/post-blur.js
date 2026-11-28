@@ -271,8 +271,9 @@ export function createPostPipeline(renderer, { samples = 4, bloom = true, ao = f
     tAO: { value: null }, dir: { value: new THREE.Vector2() } });
   // 4) composite to the canvas (values are already display-encoded)
   const comp = pass(MASK_GLSL + `
-    uniform sampler2D tColor, tBlur, tBloom, tAO; uniform float bloomStrength, desaturate, vignette, aoStrength; varying vec2 vUv;
+    uniform sampler2D tColor, tBlur, tBloom, tAO; uniform float bloomStrength, desaturate, vignette, aoStrength, aoView; varying vec2 vUv;
     void main(){
+      if (aoView > 0.5) { gl_FragColor = vec4(vec3(texture2D(tAO, vUv).r), 1.0); return; }
       vec3 sharp = texture2D(tColor, vUv).rgb;
       float m = blurMask(vUv);
       if (aoStrength > 0.0) sharp *= mix(1.0, texture2D(tAO, vUv).r, aoStrength * (1.0 - m));
@@ -285,7 +286,7 @@ export function createPostPipeline(renderer, { samples = 4, bloom = true, ao = f
       c *= mix(1.0, smoothstep(1.15, 0.25, r), vignette);
       gl_FragColor = vec4(c, 1.0);
     }`, { ...maskUniforms(), tColor: { value: sceneRT.texture }, tBlur: { value: blurA.texture }, tBloom: { value: bloomA.texture },
-    tAO: { value: aoA.texture }, aoStrength: { value: 0 },
+    tAO: { value: aoA.texture }, aoStrength: { value: 0 }, aoView: { value: 0 },
     bloomStrength: { value: 0.2 }, desaturate: { value: PROPERTY.desaturate }, vignette: { value: PROPERTY.vignette } });
   let aoStrength = ao ? 1 : 0;
   const masked = [down.uniforms, comp.uniforms];
@@ -306,6 +307,8 @@ export function createPostPipeline(renderer, { samples = 4, bloom = true, ao = f
     setBloom(strength) { comp.uniforms.bloomStrength.value = bloom ? strength : 0; },
     // 0 turns the ambient occlusion off (always off unless created with ao: true).
     setAO(strength) { aoStrength = ao ? Math.max(0, strength) : 0; },
+    // Show the occlusion term alone (tuning: ?ao=view).
+    showAO(on) { comp.uniforms.aoView.value = on && ao ? 1 : 0; },
     get aoEnabled() { return ao; },
     setSize(width, height) {
       size.set(Math.max(1, width), Math.max(1, height));

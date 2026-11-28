@@ -137,13 +137,20 @@ grass areas, not surveyed.
   band along the horizon. Clouds are a drifting layer in the sky shader (lit
   on the sun's side, coloured by the time of day, cover from the live weather;
   fair-weather cumulus on the presets) instead of the low sphere clusters.
+- **Trees**: the foliage blobs (same palette material, the darker cell next to
+  the lawn) get leaf clumps from 3D noise in world metres: a bumped normal,
+  light and dark clumps with yellow-green tips, darker undersides and a matt
+  finish instead of the palette's satin sheen.
+- **Golden hour**: the fill light takes the sky's warm colour (it was the day's
+  pale blue, which turned the lot lavender), a little stronger, and the sky
+  cools to blue-violet away from the sun instead of being orange all round.
 - **Reflections**: the reflection probe now sees ground below the horizon (in
   the time of day's colour) instead of a second copy of the sky, so glass, car
   paint and steel reflect a lot rather than glowing from below. It is
   re-filtered only when the sky or the sun's direction changes.
 - **Ambient occlusion** (`scripts/post-blur.js`, desktop only): contact
   shadows from the depth buffer at half resolution. Off until it is tuned;
-  preview with `?ao=1`.
+  preview with `?ao=1`, or see the occlusion term alone with `?ao=view`.
 - `?debug` also exposes `window.__debugShot(view, time)` and
   `window.__holdFrames` for still screenshots on slow machines.
 Tests: `tests/lawn.mjs`, `tests/sky.mjs`, `tests/ambient-occlusion.mjs`.

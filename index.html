@@ -445,31 +445,31 @@
 { "imports": {
   "three": "./vendor/three.module.js",
   "three/addons/": "./vendor/jsm/",
-  "./scripts/block-wall.js": "./scripts/block-wall.js?v=909dc537a7",
-  "./scripts/car-wash.js": "./scripts/car-wash.js?v=909dc537a7",
-  "./scripts/cinematic.js": "./scripts/cinematic.js?v=909dc537a7",
-  "./scripts/interior.js": "./scripts/interior.js?v=909dc537a7",
-  "./scripts/lawn.js": "./scripts/lawn.js?v=909dc537a7",
-  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=909dc537a7",
-  "./scripts/north-yard.js": "./scripts/north-yard.js?v=909dc537a7",
-  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=909dc537a7",
-  "./scripts/pavement.js": "./scripts/pavement.js?v=909dc537a7",
-  "./scripts/post-blur.js": "./scripts/post-blur.js?v=909dc537a7",
-  "./scripts/reference-close.js": "./scripts/reference-close.js?v=909dc537a7",
-  "./scripts/reference-design.js": "./scripts/reference-design.js?v=909dc537a7",
-  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=909dc537a7",
-  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=909dc537a7",
-  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=909dc537a7",
-  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=909dc537a7",
-  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=909dc537a7",
-  "./scripts/station-details.js": "./scripts/station-details.js?v=909dc537a7",
-  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=909dc537a7",
-  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=909dc537a7",
-  "./scripts/storefront.js": "./scripts/storefront.js?v=909dc537a7",
-  "./scripts/sun-position.js": "./scripts/sun-position.js?v=909dc537a7",
-  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=909dc537a7",
-  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=909dc537a7",
-  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=909dc537a7"
+  "./scripts/block-wall.js": "./scripts/block-wall.js?v=36a6c08b97",
+  "./scripts/car-wash.js": "./scripts/car-wash.js?v=36a6c08b97",
+  "./scripts/cinematic.js": "./scripts/cinematic.js?v=36a6c08b97",
+  "./scripts/interior.js": "./scripts/interior.js?v=36a6c08b97",
+  "./scripts/lawn.js": "./scripts/lawn.js?v=36a6c08b97",
+  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=36a6c08b97",
+  "./scripts/north-yard.js": "./scripts/north-yard.js?v=36a6c08b97",
+  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=36a6c08b97",
+  "./scripts/pavement.js": "./scripts/pavement.js?v=36a6c08b97",
+  "./scripts/post-blur.js": "./scripts/post-blur.js?v=36a6c08b97",
+  "./scripts/reference-close.js": "./scripts/reference-close.js?v=36a6c08b97",
+  "./scripts/reference-design.js": "./scripts/reference-design.js?v=36a6c08b97",
+  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=36a6c08b97",
+  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=36a6c08b97",
+  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=36a6c08b97",
+  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=36a6c08b97",
+  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=36a6c08b97",
+  "./scripts/station-details.js": "./scripts/station-details.js?v=36a6c08b97",
+  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=36a6c08b97",
+  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=36a6c08b97",
+  "./scripts/storefront.js": "./scripts/storefront.js?v=36a6c08b97",
+  "./scripts/sun-position.js": "./scripts/sun-position.js?v=36a6c08b97",
+  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=36a6c08b97",
+  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=36a6c08b97",
+  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=36a6c08b97"
 } }
 </script>
 
@@ -539,8 +539,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 // ?post=0 renders straight to the canvas; WebGL1 always does.
 let post = null;
 if (renderer.capabilities.isWebGL2 && new URLSearchParams(location.search).get('post') !== '0') {
-  // Ambient occlusion: desktop only, and off until it is tuned (?ao=1 previews it).
-  try { post = createPostPipeline(renderer, { samples: mobileRendering ? 2 : 4, ao: !mobileRendering && new URLSearchParams(location.search).get('ao') === '1' }); }
+  // Ambient occlusion: desktop only, and off until it is tuned (?ao=1 previews
+  // it, ?ao=view shows the occlusion term alone).
+  const aoParam = new URLSearchParams(location.search).get('ao');
+  try { post = createPostPipeline(renderer, { samples: mobileRendering ? 2 : 4, ao: !mobileRendering && (aoParam === '1' || aoParam === 'view') }); if (aoParam === 'view') post.showAO(true); }
   catch (err) { console.warn('Post-processing unavailable; rendering directly', err); post = null; }
 }
 const postSize = new THREE.Vector2();
@@ -566,7 +568,8 @@ const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite:false, fog:false,
   uniforms: { top:{ value:new THREE.Color(0x3d6fb8) }, mid:{ value:new THREE.Color(0x87b5e0) }, bot:{ value:new THREE.Color(0xdfe9f2) },
     sunDir:{ value:new THREE.Vector3(0.5, 0.6, 0.3).normalize() }, halo:{ value:new THREE.Color(0, 0, 0) }, ground:{ value:new THREE.Color(0, 0, 0) }, groundMix:{ value:0 },
-    cloudCover:{ value:0.28 }, cloudTime:{ value:0 }, cloudLit:{ value:new THREE.Color(1, 1, 1) }, cloudShade:{ value:new THREE.Color(0.66, 0.7, 0.78) } },
+    cloudCover:{ value:0.28 }, cloudTime:{ value:0 }, cloudLit:{ value:new THREE.Color(1, 1, 1) }, cloudShade:{ value:new THREE.Color(0.66, 0.7, 0.78) },
+    away:{ value:new THREE.Vector4(0, 0, 0, 0) } },
   vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   // Gradient sky with a glow, corona and disc around the sun (halo: their
   // colour for the time of day; 0 at night) and a pale band at the horizon.
@@ -575,12 +578,13 @@ const skyMat = new THREE.ShaderMaterial({
   // Clouds: drifting fBm on a plane overhead, lit on the sun's side, their
   // cover from the weather (cloudCover 0 clear .. 1 overcast).
   fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bot; uniform vec3 sunDir; uniform vec3 halo; uniform vec3 ground; uniform float groundMix;' +
-    'uniform float cloudCover; uniform float cloudTime; uniform vec3 cloudLit; uniform vec3 cloudShade; varying vec3 vP;' +
+    'uniform float cloudCover; uniform float cloudTime; uniform vec3 cloudLit; uniform vec3 cloudShade; uniform vec4 away; varying vec3 vP;' +
     'float skH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }' +
     'float skN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(skH(i), skH(i + vec2(1.0, 0.0)), f.x), mix(skH(i + vec2(0.0, 1.0)), skH(i + vec2(1.0, 1.0)), f.x), f.y); }' +
     'float skF(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * skN(p); p = p * 2.03 + vec2(17.0, 9.0); a *= 0.5; } return s; }' +
     'void main(){ vec3 d = normalize(vP); float h = d.y; vec3 c = h > 0.12 ? mix(mid, top, smoothstep(0.12, 0.65, h)) : mix(bot, mid, smoothstep(-0.08, 0.12, h));' +
     ' float mu = max(dot(d, normalize(sunDir)), 0.0);' +
+    ' c = mix(c, away.rgb, away.a * smoothstep(0.25, -0.65, dot(d, normalize(sunDir))) * smoothstep(-0.04, 0.3, h));' +
     ' c = mix(c, bot, smoothstep(0.06, 0.0, abs(h - 0.015)) * 0.25);' +
     ' if (h > 0.0 && cloudCover > 0.0) {' +
     '  vec2 cp = d.xz / (h + 0.08) * 0.9 + vec2(cloudTime * 0.012, cloudTime * 0.004);' +
@@ -1288,9 +1292,9 @@ tlDots.forEach((d, i) => { d.material.emissiveIntensity = (i % 3 === 2) ? 0.9 : 
 
 /* ================= TIME OF DAY ================= */
 const TIMES = {
-  day:    { sky:[0x3d6fb8, 0x87b5e0, 0xdfe9f2], fog:0x87b5e0, bg:0x87b5e0, sun:2.3, sunPos:[38,46,24],  sunCol:0xffffff, hemi:0.55, exp:1.06, panel:0.05, lamp:0.15, glass:0.0,  head:0.25, stars:0, sign:0.0, interior:0.05, halo:[0.95,0.9,0.75], ground:[0.42,0.41,0.37], cloudLit:[0.97,0.97,0.98], cloudShade:[0.64,0.68,0.76] },
-  golden: { sky:[0x51628f, 0xe99a5f, 0xf7c489], fog:0xe0a06a, bg:0xe99a5f, sun:1.65, sunPos:[-52,12,20], sunCol:0xffb066, hemi:0.32, exp:1.02, panel:0.8,  lamp:1.3,  glass:0.5,  head:0.9,  stars:0, sign:0.3, interior:0.55, halo:[1.5,0.72,0.3], ground:[0.3,0.22,0.15], cloudLit:[1.0,0.66,0.42], cloudShade:[0.38,0.31,0.38] },
-  night:  { sky:[0x02040c, 0x0a1a30, 0x12233e], fog:0x0a1a30, bg:0x0a1a30, sun:0.45, sunPos:[-24,38,-16], sunCol:0x9db8ff, hemi:0.4, exp:1.18, panel:1.7,  lamp:2.4,  glass:1.0,  head:1.8,  stars:1, sign:0.55, interior:1.0, halo:[0,0,0], ground:[0.012,0.014,0.02], cloudLit:[0.035,0.045,0.07], cloudShade:[0.012,0.018,0.03] }
+  day:    { sky:[0x3d6fb8, 0x87b5e0, 0xdfe9f2], fog:0x87b5e0, bg:0x87b5e0, sun:2.3, sunPos:[38,46,24],  sunCol:0xffffff, hemi:0.55, exp:1.06, panel:0.05, lamp:0.15, glass:0.0,  head:0.25, stars:0, sign:0.0, interior:0.05, halo:[0.95,0.9,0.75], ground:[0.42,0.41,0.37], cloudLit:[0.97,0.97,0.98], cloudShade:[0.64,0.68,0.76], away:[0.16,0.36,0.72,0.12], hemiSky:0xcfe5ff, hemiGround:0x8a7f6a },
+  golden: { sky:[0x51628f, 0xe99a5f, 0xf7c489], fog:0xe0a06a, bg:0xe99a5f, sun:1.65, sunPos:[-52,12,20], sunCol:0xffb066, hemi:0.4, exp:1.02, panel:0.8,  lamp:1.3,  glass:0.5,  head:0.9,  stars:0, sign:0.3, interior:0.55, halo:[1.5,0.72,0.3], ground:[0.3,0.22,0.15], cloudLit:[1.0,0.66,0.42], cloudShade:[0.38,0.31,0.38], away:[0.26,0.33,0.55,0.6], hemiSky:0xffcfa8, hemiGround:0x7a5a44 },
+  night:  { sky:[0x02040c, 0x0a1a30, 0x12233e], fog:0x0a1a30, bg:0x0a1a30, sun:0.45, sunPos:[-24,38,-16], sunCol:0x9db8ff, hemi:0.4, exp:1.18, panel:1.7,  lamp:2.4,  glass:1.0,  head:1.8,  stars:1, sign:0.55, interior:1.0, halo:[0,0,0], ground:[0.012,0.014,0.02], cloudLit:[0.035,0.045,0.07], cloudShade:[0.012,0.018,0.03], away:[0,0,0,0], hemiSky:0xcfe5ff, hemiGround:0x8a7f6a }
 };
 let pumpPanelMaterial;
 let canopyUndersideMaterial;
@@ -1389,6 +1393,7 @@ function renderLighting() {
   skyMat.uniforms.sunDir.value.set(...sunVec).normalize();
   skyMat.uniforms.halo.value.setRGB(...T.halo.map(v => v * (1 - haze)));
   skyMat.uniforms.ground.value.setRGB(...T.ground);
+  skyMat.uniforms.away.value.set(...T.away.slice(0, 3), T.away[3] * (1 - haze));
   // Cloud layer: fair-weather cumulus on the presets, the observed cover live;
   // greyer under rain and heavy cloud.
   const greyCloud = wx ? Math.max(wx.rain, wx.cloud * 0.6) : 0;
@@ -1399,6 +1404,8 @@ function renderLighting() {
   const key = [...T.sky, ...T.halo.map(v => (v * (1 - haze)).toFixed(2)), ...T.ground.map(v => v.toFixed(3)), ...skyMat.uniforms.sunDir.value.toArray().map(v => v.toFixed(2)), (wx ? wx.cloud : -1)].join(',');
   if (key !== envKey) { envKey = key; updateEnvironment(); }
   hemi.intensity = baseHemi = T.hemi;
+  // Fill light takes the sky's colour: warm at golden hour, greyer under cloud.
+  hemi.color.setHex(lerpHex(T.hemiSky, 0xc4ccd4, haze)); hemi.groundColor.setHex(T.hemiGround);
   renderer.toneMappingExposure = T.exp;
   canopyLightMat.emissiveIntensity = T.panel;
   lampGlowMat.emissiveIntensity = T.lamp;

@@ -30,7 +30,7 @@ assert.match(src, /sharp \*= mix\(1\.0, texture2D\(tAO, vUv\)\.r, aoStrength \* 
 assert.match(src, /if \(aoStrength > 0\) \{[\s\S]*run\(aoPass, aoA\)/);
 
 // The page: desktop only, previewed with ?ao=1 for now, a little lighter at night.
-assert.match(html, /ao: !mobileRendering && new URLSearchParams\(location\.search\)\.get\('ao'\) === '1'/);
+assert.match(html, /ao: !mobileRendering && \(aoParam === '1' \|\| aoParam === 'view'\)/);
 assert.match(html, /post\.setAO\(1 - 0\.35 \* w\.night\)/);
 assert.match(html, /renderer\.capabilities\.isWebGL2 && new URLSearchParams\(location\.search\)\.get\('post'\) !== '0'/, 'WebGL1 never runs the pipeline');
 console.log(`PASS: ambient occlusion on desktop only, ${AO.samples} samples at half resolution within ${AO.radius} m, sky skipped, faded by ${AO.fade[1]} m and outside the property`);

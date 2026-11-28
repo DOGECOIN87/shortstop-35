@@ -37,7 +37,7 @@ export function blendPresets(presets, w) {
   for (const key of Object.keys(presets.day)) {
     const v = presets.day[key];
     if (key === 'sky') out.sky = v.map((_, i) => mixHex(names.map(n => [presets[n].sky[i], w[n]])));
-    else if (/^(fog|bg|sunCol)$/.test(key)) out[key] = mixHex(names.map(n => [presets[n][key], w[n]]));
+    else if (/^(fog|bg|sunCol|hemiSky|hemiGround)$/.test(key)) out[key] = mixHex(names.map(n => [presets[n][key], w[n]]));
     else if (Array.isArray(v)) out[key] = v.map((_, i) => names.reduce((s, n) => s + presets[n][key][i] * w[n], 0));
     else out[key] = names.reduce((s, n) => s + presets[n][key] * w[n], 0);
   }

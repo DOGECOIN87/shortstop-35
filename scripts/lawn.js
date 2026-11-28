@@ -16,6 +16,12 @@ import * as THREE from '../vendor/three.module.js';
 // other colours (and the lot concrete that scripts/pavement.js splits out of
 // the same mesh) are untouched. Nothing is sampled from a texture, so
 // nothing repeats, and the cost is a few value-noise lookups on grass pixels.
+//
+// The same material draws the trees' foliage (the darker cell next to the
+// lawn: smooth instanced blobs). Those get leaf clumps instead: a bumped
+// normal and light/dark clumps from 3D noise in world metres, a matt finish
+// (the palette gives them a satin sheen), sunlit yellow-green tips and darker
+// undersides, so the canopies read as foliage rather than soap.
 export const LAWN = Object.freeze({
   material: 'PaletteMaterial001',
   // Palette u range of the lawn cell (u = 0.707: ~97,600 m2 of the model's
@@ -28,14 +34,38 @@ export const LAWN = Object.freeze({
   patch: 0.22, clump: 0.16, tuft: 0.1, blade: 0.16
 });
 
+export const FOLIAGE = Object.freeze({
+  // Palette u range of the tree-foliage cell (u = 0.715).
+  cellMin: 0.711, cellMax: 0.7195,
+  scale: 1.8,      // leaf clumps per metre (~0.55 m)
+  bump: 1.2,       // strength of the clump relief on the normal
+  roughness: 0.92, // matt leaves
+  underside: 0.4   // how much darker the undersides and interior are
+});
+
 export const LAWN_GLSL = /* glsl */`
 uniform vec3 lnDry;
 uniform float lnDryAmt, lnPatch, lnClump, lnTuft, lnBlade, lnCellMin, lnCellMax;
+uniform float fgCellMin, fgCellMax, fgScale, fgBump, fgRough, fgUnder;
 varying vec3 vLawnW;
 float lnHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float lnNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(lnHash(i), lnHash(i + vec2(1.0, 0.0)), f.x), mix(lnHash(i + vec2(0.0, 1.0)), lnHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float lnHash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float lnNoise3(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float a = mix(mix(lnHash3(i), lnHash3(i + vec3(1, 0, 0)), f.x), mix(lnHash3(i + vec3(0, 1, 0)), lnHash3(i + vec3(1, 1, 0)), f.x), f.y);
+  float b = mix(mix(lnHash3(i + vec3(0, 0, 1)), lnHash3(i + vec3(1, 0, 1)), f.x), mix(lnHash3(i + vec3(0, 1, 1)), lnHash3(i + vec3(1, 1, 1)), f.x), f.y);
+  return mix(a, b, f.z);
+}
+// Bumped normal from a height's screen derivatives (as three.js's bump map).
+vec3 lnPerturb(vec3 surfPos, vec3 n, vec2 dH, float face) {
+  vec3 sx = normalize(dFdx(surfPos)), sy = normalize(dFdy(surfPos));
+  vec3 r1 = cross(sy, n), r2 = cross(n, sx);
+  float det = dot(sx, r1) * face;
+  return normalize(abs(det) * n - sign(det) * (dH.x * r1 + dH.y * r2));
 }
 // Value noise that fades to its mean (0.5) once a cell is smaller than ~2 px
 // (px: metres per pixel, measured outside any branch).
@@ -64,11 +94,35 @@ if (vMapUv.x > lnCellMin && vMapUv.x < lnCellMax) {
   diffuseColor.rgb = max(diffuseColor.rgb, vec3(0.0));
 }
 #endif
+// Tree foliage: light and dark leaf clumps, yellow-green where they bulge out.
+float fgOn = 0.0, fgH = 0.0;
+#ifdef USE_MAP
+if (vMapUv.x > fgCellMin && vMapUv.x < fgCellMax) {
+  fgOn = 1.0;
+  vec3 fq = vLawnW * fgScale;
+  fgH = lnNoise3(fq) * 0.65 + lnNoise3(fq * 2.6 + 5.0) * 0.35;
+  diffuseColor.rgb *= 0.7 + 0.6 * fgH;
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.14, 0.78), smoothstep(0.6, 0.85, fgH) * 0.6);
+}
+#endif
+`;
+
+// Foliage: matt finish, bumped clumps and darker undersides (after the
+// roughness and normal chunks; fgOn/fgH come from the colour step above).
+export const FOLIAGE_ROUGHNESS = /* glsl */`
+if (fgOn > 0.5) roughnessFactor = fgRough;
+`;
+export const FOLIAGE_NORMAL = /* glsl */`
+if (fgOn > 0.5) {
+  normal = lnPerturb(-vViewPosition, normal, vec2(dFdx(fgH), dFdy(fgH)) * fgBump, faceDirection);
+  vec3 fgN = inverseTransformDirection(normal, viewMatrix);
+  diffuseColor.rgb *= 1.0 - fgUnder * smoothstep(0.55, -0.7, fgN.y);
+}
 `;
 
 // Patch a material in place. Returns false when it has no colour map (the
 // palette cells are needed to tell grass from the rest).
-export function patchLawnMaterial(material, L = LAWN) {
+export function patchLawnMaterial(material, L = LAWN, F = FOLIAGE) {
   if (!material || material.userData.lawn) return false;
   material.userData.lawn = true;
   const previous = material.onBeforeCompile;
@@ -77,7 +131,9 @@ export function patchLawnMaterial(material, L = LAWN) {
     Object.assign(sh.uniforms, {
       lnDry: { value: new THREE.Color(...L.dry) }, lnDryAmt: { value: L.dryAmount },
       lnPatch: { value: L.patch }, lnClump: { value: L.clump }, lnTuft: { value: L.tuft }, lnBlade: { value: L.blade },
-      lnCellMin: { value: L.cellMin }, lnCellMax: { value: L.cellMax }
+      lnCellMin: { value: L.cellMin }, lnCellMax: { value: L.cellMax },
+      fgCellMin: { value: F.cellMin }, fgCellMax: { value: F.cellMax }, fgScale: { value: F.scale }, fgBump: { value: F.bump },
+      fgRough: { value: F.roughness }, fgUnder: { value: F.underside }
     });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vLawnW;')
@@ -91,7 +147,9 @@ export function patchLawnMaterial(material, L = LAWN) {
   }`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\n' + LAWN_GLSL)
-      .replace('#include <map_fragment>', '#include <map_fragment>\n' + LAWN_FRAGMENT);
+      .replace('#include <map_fragment>', '#include <map_fragment>\n' + LAWN_FRAGMENT)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + FOLIAGE_ROUGHNESS)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FOLIAGE_NORMAL);
   };
   const key = material.customProgramCacheKey?.bind(material);
   material.customProgramCacheKey = () => (key ? key() : '') + '|lawn';
