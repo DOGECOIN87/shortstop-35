@@ -445,31 +445,33 @@
 { "imports": {
   "three": "./vendor/three.module.js",
   "three/addons/": "./vendor/jsm/",
-  "./scripts/block-wall.js": "./scripts/block-wall.js?v=edd40eb932",
-  "./scripts/car-wash.js": "./scripts/car-wash.js?v=edd40eb932",
-  "./scripts/cinematic.js": "./scripts/cinematic.js?v=edd40eb932",
-  "./scripts/interior.js": "./scripts/interior.js?v=edd40eb932",
-  "./scripts/lawn.js": "./scripts/lawn.js?v=edd40eb932",
-  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=edd40eb932",
-  "./scripts/north-yard.js": "./scripts/north-yard.js?v=edd40eb932",
-  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=edd40eb932",
-  "./scripts/pavement.js": "./scripts/pavement.js?v=edd40eb932",
-  "./scripts/post-blur.js": "./scripts/post-blur.js?v=edd40eb932",
-  "./scripts/reference-close.js": "./scripts/reference-close.js?v=edd40eb932",
-  "./scripts/reference-design.js": "./scripts/reference-design.js?v=edd40eb932",
-  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=edd40eb932",
-  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=edd40eb932",
-  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=edd40eb932",
-  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=edd40eb932",
-  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=edd40eb932",
-  "./scripts/station-details.js": "./scripts/station-details.js?v=edd40eb932",
-  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=edd40eb932",
-  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=edd40eb932",
-  "./scripts/storefront.js": "./scripts/storefront.js?v=edd40eb932",
-  "./scripts/sun-position.js": "./scripts/sun-position.js?v=edd40eb932",
-  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=edd40eb932",
-  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=edd40eb932",
-  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=edd40eb932"
+  "./scripts/block-wall.js": "./scripts/block-wall.js?v=35aef5756f",
+  "./scripts/car-wash.js": "./scripts/car-wash.js?v=35aef5756f",
+  "./scripts/cinematic.js": "./scripts/cinematic.js?v=35aef5756f",
+  "./scripts/interior-blockout.js": "./scripts/interior-blockout.js?v=35aef5756f",
+  "./scripts/interior-layout.js": "./scripts/interior-layout.js?v=35aef5756f",
+  "./scripts/interior.js": "./scripts/interior.js?v=35aef5756f",
+  "./scripts/lawn.js": "./scripts/lawn.js?v=35aef5756f",
+  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=35aef5756f",
+  "./scripts/north-yard.js": "./scripts/north-yard.js?v=35aef5756f",
+  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=35aef5756f",
+  "./scripts/pavement.js": "./scripts/pavement.js?v=35aef5756f",
+  "./scripts/post-blur.js": "./scripts/post-blur.js?v=35aef5756f",
+  "./scripts/reference-close.js": "./scripts/reference-close.js?v=35aef5756f",
+  "./scripts/reference-design.js": "./scripts/reference-design.js?v=35aef5756f",
+  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=35aef5756f",
+  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=35aef5756f",
+  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=35aef5756f",
+  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=35aef5756f",
+  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=35aef5756f",
+  "./scripts/station-details.js": "./scripts/station-details.js?v=35aef5756f",
+  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=35aef5756f",
+  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=35aef5756f",
+  "./scripts/storefront.js": "./scripts/storefront.js?v=35aef5756f",
+  "./scripts/sun-position.js": "./scripts/sun-position.js?v=35aef5756f",
+  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=35aef5756f",
+  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=35aef5756f",
+  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=35aef5756f"
 } }
 </script>
 
@@ -2284,7 +2286,9 @@ try {
       }
       o.instanceMatrix.needsUpdate = true;
     });
-    root.add(buildInterior({ ctex }));
+    // ?interior=blockout: plain boxes from scripts/interior-layout.js, for checking the plan against the owner's photos.
+    if (params.get('interior') === 'blockout') root.add((await import('./scripts/interior-blockout.js')).buildInteriorBlockout());
+    else root.add(buildInterior({ ctex }));
     console.info(`Store interior built; cut ${inCut} model triangles, hid ${inHidden} instances.`);
     if (requestedView === 'inside') { camera.position.copy(viewPosition('inside')); controls.target.copy(viewTarget('inside')); controls.minDistance = 0.5; }
   } catch (err) { console.warn('Could not build the store interior', err); }

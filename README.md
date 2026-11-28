@@ -124,6 +124,53 @@ The cabinet, stand and sign artwork is redrawn, not the original print files;
 the tree, sign and shrub positions are placed from the photos and the model's
 grass areas, not surveyed.
 
+## Store interior — 2026-11-28 (plan and block-out; detailing waits for the owner)
+
+The interior is being rebuilt to match the owner's nine interior photos (P1-P9,
+kept out of the repo). This first step measures the layout; nothing is
+detailed until the owner confirms it.
+
+**How it was measured.** In each photo with enough floor (P5-P9) the tile
+grout lines give two vanishing points; their right angle gives the lens
+(focal length about 780 px at 1500 x 2000, an ultra-wide phone lens), and
+the grid then gives the camera's position, height and aim. Fixtures are read
+off as tile counts and linked between photos through shared objects (door
+frame, freezer, BEATBOX table, entry mat), then tied to the measured
+storefront (`storefront.js`). The projected grid stays on the real grout out to
+46 tiles in P6. P1-P4 were placed by counting window bays.
+
+**Scale: 8 in floor tiles.** With 8 in tiles the cameras stand 1.4-2.0 m up,
+the door head is 2.09 m, office-chair bases are about 26 in, cooler doors are
+about 24 x 75 in, the entry mat is 3 x 5 ft and the centre aisle is 46 in.
+With 12 in tiles the P6 camera would be above the ceiling and the back
+coolers outside the building. The owner is asked to confirm the tile size.
+
+**Size conflict.** `interior.js`'s 16.0 x 19.7 m box is the whole building
+(inside faces). The sales floor measures about 11.3 m (37 ft) from the front
+glass to the back cooler doors and 13.0 m (43 ft) from the wall behind the
+checkout to the south wall. The old placeholder's "40 ft" is close to the
+north-south length and its "24 ft centre shelf" matches the chip gondola and
+its rack (7.1 m); its "26.5 ft" matches nothing measured, so the owner is
+asked what it covers. Strips of about 4.6 m (west), 2.5 m (south) and 4.1 m
+(north) are outside the sales floor and are not in any photo.
+
+| Measured from the photos | Estimated (to confirm) |
+|---|---|
+| back cooler doors x = -1.5 (52 tiles from P6) | north wall z = -5.6 at the checkout, further west |
+| Twisted Tea run: 8 doors, x -1.0..4.77; 3-door run; corner z = 7.4 | Modelo door count (8 seen, up to 3 hidden) |
+| Modelo doors about 0.59 m wide | walk-ins, hallway, back room, office (not visible) |
+| BEATBOX table: 2.17 m long, top 0.78 m; freezer 0.55 x 0.8 m, 0.95 m | table width, gondola depths |
+| centre aisle 1.2 m; chip gondola and gondola 2 aisle faces | glass vape case run, back bars, coffee counter |
+| checkout front, water stack, entry mat, door | DISPOSABLE and LED towers, spinners, plush case |
+| skill machines, Bitcoin ATM, ATM (window bays) | raised ceiling outline; ceiling 2.74 m, raised 3.05 m |
+
+`scripts/interior-layout.js` holds the plan as plain data (every item names its
+source photo and whether it is measured or estimated).
+`?interior=blockout` shows it as plain boxes (green measured, blue counted,
+orange estimated) with the floor grid at the measured grout phase, for
+comparing renders with the photos; visitors still get `scripts/interior.js`.
+Test: `node --experimental-default-type=module tests/interior.mjs`.
+
 ## Lawn, sky and reflections — 2026-11-28
 
 - **Lawn** (`scripts/lawn.js`): the model paints its ~95,000 m² of grass with
