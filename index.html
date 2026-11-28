@@ -445,31 +445,32 @@
 { "imports": {
   "three": "./vendor/three.module.js",
   "three/addons/": "./vendor/jsm/",
-  "./scripts/block-wall.js": "./scripts/block-wall.js?v=36a6c08b97",
-  "./scripts/car-wash.js": "./scripts/car-wash.js?v=36a6c08b97",
-  "./scripts/cinematic.js": "./scripts/cinematic.js?v=36a6c08b97",
-  "./scripts/interior.js": "./scripts/interior.js?v=36a6c08b97",
-  "./scripts/lawn.js": "./scripts/lawn.js?v=36a6c08b97",
-  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=36a6c08b97",
-  "./scripts/north-yard.js": "./scripts/north-yard.js?v=36a6c08b97",
-  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=36a6c08b97",
-  "./scripts/pavement.js": "./scripts/pavement.js?v=36a6c08b97",
-  "./scripts/post-blur.js": "./scripts/post-blur.js?v=36a6c08b97",
-  "./scripts/reference-close.js": "./scripts/reference-close.js?v=36a6c08b97",
-  "./scripts/reference-design.js": "./scripts/reference-design.js?v=36a6c08b97",
-  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=36a6c08b97",
-  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=36a6c08b97",
-  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=36a6c08b97",
-  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=36a6c08b97",
-  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=36a6c08b97",
-  "./scripts/station-details.js": "./scripts/station-details.js?v=36a6c08b97",
-  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=36a6c08b97",
-  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=36a6c08b97",
-  "./scripts/storefront.js": "./scripts/storefront.js?v=36a6c08b97",
-  "./scripts/sun-position.js": "./scripts/sun-position.js?v=36a6c08b97",
-  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=36a6c08b97",
-  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=36a6c08b97",
-  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=36a6c08b97"
+  "./scripts/block-wall.js": "./scripts/block-wall.js?v=78f7714082",
+  "./scripts/car-wash.js": "./scripts/car-wash.js?v=78f7714082",
+  "./scripts/cinematic.js": "./scripts/cinematic.js?v=78f7714082",
+  "./scripts/interior.js": "./scripts/interior.js?v=78f7714082",
+  "./scripts/lawn.js": "./scripts/lawn.js?v=78f7714082",
+  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=78f7714082",
+  "./scripts/north-yard.js": "./scripts/north-yard.js?v=78f7714082",
+  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=78f7714082",
+  "./scripts/pavement.js": "./scripts/pavement.js?v=78f7714082",
+  "./scripts/post-blur.js": "./scripts/post-blur.js?v=78f7714082",
+  "./scripts/reference-close.js": "./scripts/reference-close.js?v=78f7714082",
+  "./scripts/reference-design.js": "./scripts/reference-design.js?v=78f7714082",
+  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=78f7714082",
+  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=78f7714082",
+  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=78f7714082",
+  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=78f7714082",
+  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=78f7714082",
+  "./scripts/station-details.js": "./scripts/station-details.js?v=78f7714082",
+  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=78f7714082",
+  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=78f7714082",
+  "./scripts/storefront.js": "./scripts/storefront.js?v=78f7714082",
+  "./scripts/street-lights.js": "./scripts/street-lights.js?v=78f7714082",
+  "./scripts/sun-position.js": "./scripts/sun-position.js?v=78f7714082",
+  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=78f7714082",
+  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=78f7714082",
+  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=78f7714082"
 } }
 </script>
 
@@ -496,6 +497,7 @@ import { buildInterior, INTERIOR } from './scripts/interior.js';
 import { levelModelSidewalks } from './scripts/sidewalk-levels.js';
 import { applyPavement } from './scripts/pavement.js';
 import { applyLawn } from './scripts/lawn.js';
+import { addStreetLightPools, streetLightLevels } from './scripts/street-lights.js';
 import { createPostPipeline } from './scripts/post-blur.js';
 import { createCinematic } from './scripts/cinematic.js';
 import { buildNorthYard, heightField, cutModelPayStation } from './scripts/north-yard.js';
@@ -1302,6 +1304,9 @@ const storefrontLights = [];
 // Roof floodlights, LED signs and screens of the rebuilt storefront
 // (scripts/storefront.js): { applyLighting(weights), animate(seconds) }.
 let storefrontFX = null;
+// The model's tall street lights: pools of light at dusk and night (desktop)
+// and lenses dimmed by day (scripts/street-lights.js).
+let streetPools = null;
 // canopyGlowMaterials declared above (line ~798); reused here
 // 'live' follows the real clock and weather at the store (default); day,
 // golden and night are the fixed presets.
@@ -1378,6 +1383,11 @@ function renderLighting() {
     glow.emissiveIntensity = 0.12 + 0.55 * w.golden + 2.1 * w.night;
   });
   if (storefrontFX) storefrontFX.applyLighting(w);
+  if (streetPools) {
+    const L = streetLightLevels(w);
+    streetPools.lights.forEach(light => light.intensity = L.light);
+    streetPools.lenses.forEach(e => e.material.emissiveIntensity = e.full * L.lens);
+  }
   if (post) { post.setBloom(0.05 + 0.2 * w.golden + 0.5 * w.night); post.setAO(1 - 0.35 * w.night); }
   if (canopyUndersideMaterial) canopyUndersideMaterial.emissiveIntensity = 0.2 * (w.day + w.golden) + 0.45 * w.night;
   canopyGlowMaterials.forEach(g => g.material.emissiveIntensity = g.golden * w.golden + g.night * w.night);
@@ -2360,6 +2370,12 @@ try {
   // Lawn finish on the model's grass cells (scripts/lawn.js).
   try { console.info(`Lawn finish on ${applyLawn(root)} material(s).`); }
   catch (err) { console.warn('Could not add the lawn finish', err); }
+  // Light pools under the model's street lights (scripts/street-lights.js).
+  try {
+    streetPools = addStreetLightPools(root, { lights: !mobileRendering });
+    applyTime(activeTime);
+    console.info(`Street lights: ${streetPools.lamps.length} lamps, ${streetPools.lights.length} light pools.`);
+  } catch (err) { console.warn('Could not add the street-light pools', err); }
   // ?debug: aim the camera at a point given in the glTF root's frame (for
   // photo-matching screenshots); the tour stays off.
   if (new URLSearchParams(location.search).has('debug')) {

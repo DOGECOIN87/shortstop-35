@@ -144,6 +144,11 @@ grass areas, not surveyed.
 - **Golden hour**: the fill light takes the sky's warm colour (it was the day's
   pale blue, which turned the lot lavender), a little stronger, and the sky
   cools to blue-violet away from the sun instead of being orange all round.
+- **Street lights** (`scripts/street-lights.js`): the model's three ~12 m LED
+  street lights (one merged, always-glowing lens mesh) are found by clustering
+  the lens vertices; each gets a shadowless downward spot light on desktop, so
+  the road, kerbs and lawns get pools of light at dusk and night, and the
+  lenses dim by day instead of shining at full strength.
 - **Reflections**: the reflection probe now sees ground below the horizon (in
   the time of day's colour) instead of a second copy of the sky, so glass, car
   paint and steel reflect a lot rather than glowing from below. It is
@@ -153,7 +158,7 @@ grass areas, not surveyed.
   preview with `?ao=1`, or see the occlusion term alone with `?ao=view`.
 - `?debug` also exposes `window.__debugShot(view, time)` and
   `window.__holdFrames` for still screenshots on slow machines.
-Tests: `tests/lawn.mjs`, `tests/sky.mjs`, `tests/ambient-occlusion.mjs`.
+Tests: `tests/lawn.mjs`, `tests/sky.mjs`, `tests/street-lights.mjs`, `tests/ambient-occlusion.mjs`.
 
 ## Cinematic tour and soft surroundings — 2026-11-14
 
