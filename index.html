@@ -1586,7 +1586,7 @@ function updateTour(dt){
     camera.position.copy(f.pos);controls.target.copy(f.aim);
     if(Math.abs(camera.fov-fov)>1e-3){camera.fov=fov;camera.updateProjectionMatrix();}
     controls.autoRotate=false;
-  }else if(cinematic&&Math.abs(camera.fov-baseFov)>1e-3){camera.fov=baseFov;camera.updateProjectionMatrix();}
+  }else if(cinematic&&!window.__debugFov&&Math.abs(camera.fov-baseFov)>1e-3){camera.fov=baseFov;camera.updateProjectionMatrix();}
   if(running&&!fly&&!cinematic){
     tourDwell+=dt;
     if(tourDwell>=12){
@@ -2364,7 +2364,7 @@ try {
       root.updateMatrixWorld(true);
       camera.position.copy(root.localToWorld(new THREE.Vector3(...pos)));
       controls.target.copy(root.localToWorld(new THREE.Vector3(...tgt)));
-      camera.fov = fov; camera.updateProjectionMatrix(); controls.update();
+      camera.fov = fov; window.__debugFov = fov; camera.updateProjectionMatrix(); controls.update();
     };
   }
   // Property blur frame and the cinematic tour, both in the storefront frame.
@@ -2375,6 +2375,7 @@ try {
   catch (err) { console.warn('Cinematic tour unavailable; using the view tour', err); }
   // ?debug: jump straight to a preset view and time (no fly-in), for screenshots.
   if (window.__debugView) window.__debugShot = (name, time) => {
+    window.__debugFov = 0; // presets use the page's own lens again
     if (time) applyTime(time);
     if (name && VIEWS[name]) { fly = null; activeView = name; camera.position.copy(viewPosition(name)); controls.target.copy(viewTarget(name)); controls.minDistance = VIEWS[name].store ? 0.5 : 5; controls.update(); }
   };
