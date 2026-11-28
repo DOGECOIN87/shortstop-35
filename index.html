@@ -445,33 +445,33 @@
 { "imports": {
   "three": "./vendor/three.module.js",
   "three/addons/": "./vendor/jsm/",
-  "./scripts/block-wall.js": "./scripts/block-wall.js?v=35aef5756f",
-  "./scripts/car-wash.js": "./scripts/car-wash.js?v=35aef5756f",
-  "./scripts/cinematic.js": "./scripts/cinematic.js?v=35aef5756f",
-  "./scripts/interior-blockout.js": "./scripts/interior-blockout.js?v=35aef5756f",
-  "./scripts/interior-layout.js": "./scripts/interior-layout.js?v=35aef5756f",
-  "./scripts/interior.js": "./scripts/interior.js?v=35aef5756f",
-  "./scripts/lawn.js": "./scripts/lawn.js?v=35aef5756f",
-  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=35aef5756f",
-  "./scripts/north-yard.js": "./scripts/north-yard.js?v=35aef5756f",
-  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=35aef5756f",
-  "./scripts/pavement.js": "./scripts/pavement.js?v=35aef5756f",
-  "./scripts/post-blur.js": "./scripts/post-blur.js?v=35aef5756f",
-  "./scripts/reference-close.js": "./scripts/reference-close.js?v=35aef5756f",
-  "./scripts/reference-design.js": "./scripts/reference-design.js?v=35aef5756f",
-  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=35aef5756f",
-  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=35aef5756f",
-  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=35aef5756f",
-  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=35aef5756f",
-  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=35aef5756f",
-  "./scripts/station-details.js": "./scripts/station-details.js?v=35aef5756f",
-  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=35aef5756f",
-  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=35aef5756f",
-  "./scripts/storefront.js": "./scripts/storefront.js?v=35aef5756f",
-  "./scripts/sun-position.js": "./scripts/sun-position.js?v=35aef5756f",
-  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=35aef5756f",
-  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=35aef5756f",
-  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=35aef5756f"
+  "./scripts/block-wall.js": "./scripts/block-wall.js?v=3155830dc5",
+  "./scripts/car-wash.js": "./scripts/car-wash.js?v=3155830dc5",
+  "./scripts/cinematic.js": "./scripts/cinematic.js?v=3155830dc5",
+  "./scripts/interior-blockout.js": "./scripts/interior-blockout.js?v=3155830dc5",
+  "./scripts/interior-layout.js": "./scripts/interior-layout.js?v=3155830dc5",
+  "./scripts/interior.js": "./scripts/interior.js?v=3155830dc5",
+  "./scripts/lawn.js": "./scripts/lawn.js?v=3155830dc5",
+  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=3155830dc5",
+  "./scripts/north-yard.js": "./scripts/north-yard.js?v=3155830dc5",
+  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=3155830dc5",
+  "./scripts/pavement.js": "./scripts/pavement.js?v=3155830dc5",
+  "./scripts/post-blur.js": "./scripts/post-blur.js?v=3155830dc5",
+  "./scripts/reference-close.js": "./scripts/reference-close.js?v=3155830dc5",
+  "./scripts/reference-design.js": "./scripts/reference-design.js?v=3155830dc5",
+  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=3155830dc5",
+  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=3155830dc5",
+  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=3155830dc5",
+  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=3155830dc5",
+  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=3155830dc5",
+  "./scripts/station-details.js": "./scripts/station-details.js?v=3155830dc5",
+  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=3155830dc5",
+  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=3155830dc5",
+  "./scripts/storefront.js": "./scripts/storefront.js?v=3155830dc5",
+  "./scripts/sun-position.js": "./scripts/sun-position.js?v=3155830dc5",
+  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=3155830dc5",
+  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=3155830dc5",
+  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=3155830dc5"
 } }
 </script>
 
@@ -2360,12 +2360,15 @@ try {
   // photo-matching screenshots); the tour stays off.
   if (new URLSearchParams(location.search).has('debug')) {
     tourEnabled = false;
-    window.__debugView = (pos, tgt, fov = 60) => {
+    window.__debugView = (pos, tgt, fov = 60, up = [0, 1, 0]) => {
       root.updateMatrixWorld(true);
+      camera.up.set(...up).normalize(); // a photo's tilt (roll); OrbitControls keeps its own frame
       camera.position.copy(root.localToWorld(new THREE.Vector3(...pos)));
       controls.target.copy(root.localToWorld(new THREE.Vector3(...tgt)));
       camera.fov = fov; window.__debugFov = fov; camera.updateProjectionMatrix(); controls.update();
     };
+    // What the camera and canvas actually are, for checking photo-matched shots.
+    window.__debugCam = () => { const r = canvasEl.getBoundingClientRect(); return { fov: camera.fov, aspect: camera.aspect, pos: camera.position.toArray(), canvas: [r.x, r.y, r.width, r.height], buffer: [canvasEl.width, canvasEl.height] }; };
   }
   // Property blur frame and the cinematic tour, both in the storefront frame.
   root.updateMatrixWorld(true);
@@ -2375,7 +2378,7 @@ try {
   catch (err) { console.warn('Cinematic tour unavailable; using the view tour', err); }
   // ?debug: jump straight to a preset view and time (no fly-in), for screenshots.
   if (window.__debugView) window.__debugShot = (name, time) => {
-    window.__debugFov = 0; // presets use the page's own lens again
+    window.__debugFov = 0; camera.up.set(0, 1, 0); // presets use the page's own lens and an upright camera
     if (time) applyTime(time);
     if (name && VIEWS[name]) { fly = null; activeView = name; camera.position.copy(viewPosition(name)); controls.target.copy(viewTarget(name)); controls.minDistance = VIEWS[name].store ? 0.5 : 5; controls.update(); }
   };

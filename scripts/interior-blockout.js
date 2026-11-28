@@ -17,8 +17,9 @@ const KIND = {
 };
 const CONF = { photo: 0x2fbf4f, count: 0x2a7de1, est: 0xff9a1f, repo: 0xbbbbbb };
 
-// Grout phase from P9: lines at X = 9.787 - k*TILE and Z = -0.0508 + k*TILE.
-export const GROUT = Object.freeze({ x: 9.787, z: -0.0508 });
+// Grout phase measured in P9: grout lines at X = 9.744 - k*TILE and
+// Z = 0.037 + k*TILE (checked by drawing them back onto the photo).
+export const GROUT = Object.freeze({ x: 9.744, z: 0.037 });
 
 function floorTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
