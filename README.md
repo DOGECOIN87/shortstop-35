@@ -124,6 +124,28 @@ The cabinet, stand and sign artwork is redrawn, not the original print files;
 the tree, sign and shrub positions are placed from the photos and the model's
 grass areas, not surveyed.
 
+## Lawn, sky and reflections — 2026-11-28
+
+- **Lawn** (`scripts/lawn.js`): the model paints its ~95,000 m² of grass with
+  one flat palette colour. That cell now gets a turf finish drawn in world
+  metres: broad drier, straw-tinted and lusher patches (4-12 m), clumps and
+  tufts, and fine blades that fade out instead of shimmering at a distance.
+  Nothing is sampled from a texture, so nothing repeats; the lot concrete,
+  shrubs and other ground colours keep their own look.
+- **Sky**: a soft glow, corona and small disc around the sun, white by day,
+  orange at golden hour, none at night, dimmed by cloud, rain and fog; a pale
+  band along the horizon.
+- **Reflections**: the reflection probe now sees ground below the horizon (in
+  the time of day's colour) instead of a second copy of the sky, so glass, car
+  paint and steel reflect a lot rather than glowing from below. It is
+  re-filtered only when the sky or the sun's direction changes.
+- **Ambient occlusion** (`scripts/post-blur.js`, desktop only): contact
+  shadows from the depth buffer at half resolution. Off until it is tuned;
+  preview with `?ao=1`.
+- `?debug` also exposes `window.__debugShot(view, time)` and
+  `window.__holdFrames` for still screenshots on slow machines.
+Tests: `tests/lawn.mjs`, `tests/sky.mjs`, `tests/ambient-occlusion.mjs`.
+
 ## Cinematic tour and soft surroundings — 2026-11-14
 
 - **Tour** (`scripts/cinematic.js`): the Tour button now flies one seamless
