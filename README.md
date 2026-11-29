@@ -124,6 +124,33 @@ The cabinet, stand and sign artwork is redrawn, not the original print files;
 the tree, sign and shrub positions are placed from the photos and the model's
 grass areas, not surveyed.
 
+## Store on fire (visual effect) — 2026-11-29
+
+`?fire=1` shows the whole store fully involved in fire; `?fire=spread` starts
+it in the centre aisle and lets it spread through the building over about
+30 s. Both combine with the other parameters (`?fire=1&view=store&time=night`).
+The page loads `scripts/store-fire.js` only when the URL asks for it; visitors
+to the normal page never see or download it.
+
+- Inside: flames across the floor and on every fixture of the measured layout
+  (`scripts/interior-layout.js`), licking along the ceiling inside a dark
+  hot-smoke layer with flames rolling through it.
+- Outside: flames venting from every window bay and the doors over the
+  fascia, flames across the roof, and a smoke plume and embers that drift with
+  the live wind (National Weather Service, as for the rain and the flag).
+- Flickering firelight inside and out (five point lights, two on phones; no
+  shadows). At flashover the power fails: the interior's self-lit shelves, the
+  LED window signs, the screen and the roof floods go dark, and the fixtures
+  char.
+- Flames are camera-facing instanced quads with a procedural flame shader (no
+  textures) in a handful of draw calls; they fade near the camera so the
+  inside views stay readable, and the outdoor flame cores write depth so the
+  property blur keeps them sharp against the sky.
+
+It is an effect, not a fire-behaviour model: spread speed, flame heights and
+timings are chosen to look right, and the roof height (4.55 m in the store
+frame) is estimated. Test: `node --experimental-default-type=module tests/store-fire.mjs`.
+
 ## Store interior — 2026-11-28 (plan and block-out; detailing waits for the owner)
 
 The interior is being rebuilt to match the owner's nine interior photos (P1-P9,

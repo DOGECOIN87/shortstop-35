@@ -52,7 +52,7 @@ attribute vec4 aLean;    // tip offset (store frame) and how much the wind bends
 uniform float uTime, uGrow;
 uniform vec3 uWind;      // store frame, m/s
 varying vec2 vUv;
-varying float vSeed, vLevel;
+varying float vSeed, vLevel, vCamDist;
 void main() {
   float s = aShape.z;
   float lvl = clamp((uTime - aShape.w) / uGrow, 0.0, 1.0);
@@ -65,14 +65,15 @@ void main() {
   vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   right = normalize(vec3(right.x, 0.0, right.z) + vec3(1e-4, 0.0, 0.0));
   wp.xyz += right * (uv.x - 0.5) * aShape.x * (0.55 + 0.45 * lvl);
-  vUv = uv; vSeed = s; vLevel = lvl;
+  vUv = uv; vSeed = s; vLevel = lvl; vCamDist = distance(cameraPosition, wp.xyz);
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`;
 
 const FLAME_FRAG = /* glsl */`
 uniform float uTime, uGain, uDepthCut;
+uniform vec2 uNear;      // fade flames this close to the camera (m), so a view from inside is not a wall of white
 varying vec2 vUv;
-varying float vSeed, vLevel;
+varying float vSeed, vLevel, vCamDist;
 ${NOISE}
 void main() {
   if (vLevel < 0.01) discard;
@@ -81,10 +82,10 @@ void main() {
   float n1 = fbm(vec2(uv.x * 2.2 + vSeed * 7.0, uv.y * 1.8 - t * 0.9));
   float n2 = fbm(vec2(uv.x * 5.0 - vSeed * 3.0, uv.y * 4.2 - t * 1.6));
   float x = (uv.x - 0.5) * 2.0 + (n1 - 0.5) * 0.9 * uv.y;
-  float width = mix(0.9, 0.08, pow(uv.y, 0.75));
+  float width = mix(0.75, 0.08, pow(uv.y, 0.75));
   float body = 1.0 - smoothstep(width * 0.35, width, abs(x));
   float hgt = uv.y + (n2 - 0.5) * 0.45;
-  float f = body * (1.0 - smoothstep(0.45, 0.95, hgt)) * smoothstep(0.0, 0.06, uv.y);
+  float f = body * (1.0 - smoothstep(0.45, 0.95, hgt)) * smoothstep(0.0, 0.2, uv.y + (n1 - 0.5) * 0.12) * smoothstep(uNear.x, uNear.y, vCamDist);
   float temp = f * (1.3 - uv.y * 0.9) * (0.7 + 0.6 * n2);
 #ifdef DEPTH_ONLY
   if (f < uDepthCut) discard;
@@ -157,10 +158,10 @@ void main() {
   float n = fbm(vUv * 2.5 + vSeed * 13.0 + vec2(0.0, uTime * 0.05));
   float shape = 1.0 - smoothstep(0.25, 1.0, r + (n - 0.5) * 0.7);
   float fade = smoothstep(0.0, 0.06, vAge) * (1.0 - smoothstep(0.55, 1.0, vAge));
-  float a = shape * fade * vLevel * 0.62;
+  float a = shape * fade * vLevel * 0.78;
   if (a < 0.004) discard;
   vec3 col = mix(vec3(0.045, 0.04, 0.038), vec3(0.30, 0.29, 0.28), uDay) * (0.75 + 0.5 * n);
-  col += vec3(1.0, 0.38, 0.08) * (1.0 - smoothstep(0.0, 0.14, vAge)) * (1.0 - uDay * 0.6) * 0.9;
+  col += vec3(1.0, 0.38, 0.08) * (1.0 - smoothstep(0.0, 0.3, vAge)) * (1.0 - uDay * 0.6) * 0.7;
   gl_FragColor = vec4(col, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -214,7 +215,7 @@ export function fireSources({ mobile = false, spread = false, seed = 35 } = {}) 
     const fix = fixtureAt(jx, jz), by = F + (fix ? fix.h : 0), room = CEIL_Y - by;
     for (let k = 0; k < (mobile ? 1 : 2); k++) {
       const h = room * (k ? 0.55 + 0.35 * r() : 0.8 + 0.45 * r()), a = angle(), lean = 0.25 + Math.max(0, h - room) * 1.4;
-      push([cx(jx + (r() - 0.5) * 0.3), by, cz(jz + (r() - 0.5) * 0.3)], sp * (0.9 + 0.5 * r()), h, [Math.cos(a) * lean, 0, Math.sin(a) * lean], 0, indoorDelay(jx, jz), false);
+      push([cx(jx + (r() - 0.5) * 0.3), by, cz(jz + (r() - 0.5) * 0.3)], sp * (0.6 + 0.35 * r()) * (k ? 0.7 : 1), h, [Math.cos(a) * lean, 0, Math.sin(a) * lean], 0, indoorDelay(jx, jz), false);
     }
   }
   // Along the top of each fixture.
@@ -230,18 +231,19 @@ export function fireSources({ mobile = false, spread = false, seed = 35 } = {}) 
   // Venting from every window bay and the doors: out of the head of the opening, over the fascia.
   const openings = [...S.bays.map(b => b.z), S.doorZ];
   for (const [z0, z1] of openings) {
-    const n = Math.max(2, Math.round((z1 - z0) / (mobile ? 0.9 : 0.55)));
+    const n = Math.max(2, Math.round((z1 - z0) / (mobile ? 0.8 : 0.45)));
     for (let i = 0; i < n; i++) {
-      const z = z0 + (i + 0.5) * (z1 - z0) / n;
-      push([S.glassX + 0.22, S.headY - 0.45 - r() * 0.25, z], 0.7 + 0.3 * r(), 2.2 + 1.4 * r(), [1.0 + 0.8 * r(), 0, (r() - 0.5) * 0.4], 1,
+      const z = z0 + (i + 0.5 + (r() - 0.5) * 0.6) * (z1 - z0) / n;
+      push([S.glassX + 0.22, S.headY - 0.3 - r() * 0.2, z], 1.0 + 0.6 * r(), 1.6 + 1.6 * r(), [0.5 + 0.6 * r(), 0, (r() - 0.5) * 0.6], 1,
         spread ? SPREAD.venting + Math.abs(z - IGNITION[1]) * 0.3 + r() * 2 : LONG_AGO - r() * 6, true);
     }
   }
   // Across the roof.
   const rs = mobile ? 3.0 : 2.0;
   for (let x = SHELL.x[0] + 0.6; x < SHELL.x[1] - 0.4; x += rs) for (let z = SHELL.z[0] + 0.6; z < SHELL.z[1] - 0.4; z += rs) {
-    const jx = x + (r() - 0.5) * rs * 0.8, jz = z + (r() - 0.5) * rs * 0.8, a = angle(), lean = 0.3 + r() * 0.5;
-    push([jx, ROOF_Y, jz], 1.6 + r(), 2.5 + 4 * r(), [Math.cos(a) * lean, 0, Math.sin(a) * lean], 1,
+    const jx = x + (r() - 0.5) * rs * 0.9, jz = z + (r() - 0.5) * rs * 0.9, a = angle(), lean = 0.3 + r() * 0.6;
+    const tall = r() < 0.4, h = tall ? 3.5 + 3.5 * r() * r() : 1.2 + 1.8 * r();
+    push([jx, ROOF_Y, jz], tall ? 1.8 + r() : 1.4 + r(), h, [Math.cos(a) * lean, 0, Math.sin(a) * lean], 1,
       spread ? SPREAD.roof + dist(jx, jz) * 0.4 + r() * 3 : LONG_AGO - r() * 6, true);
   }
   return out;
@@ -272,12 +274,13 @@ export function buildStoreFire({ mobile = false, spread = false, reducedMotion =
 
   const sources = fireSources({ mobile, spread });
   const inside = sources.filter(s => !s.outside), outside = sources.filter(s => s.outside);
-  const flameMat = (gain) => shader(FLAME_VERT, FLAME_FRAG, { uGain: { value: gain }, uDepthCut: { value: 0.3 } }, { blending: THREE.AdditiveBlending });
-  add(new THREE.Mesh(flameGeometry(inside), flameMat(1.15)), 'Fire-flames-inside', 10);
+  const near = { value: new THREE.Vector2(0.7, 3.2) };
+  const flameMat = (gain) => shader(FLAME_VERT, FLAME_FRAG, { uGain: { value: gain }, uDepthCut: { value: 0.3 }, uNear: near }, { blending: THREE.AdditiveBlending });
+  add(new THREE.Mesh(flameGeometry(inside), flameMat(0.6)), 'Fire-flames-inside', 10);
   const outGeo = flameGeometry(outside);
-  add(new THREE.Mesh(outGeo, flameMat(1.3)), 'Fire-flames-outside', 10);
+  add(new THREE.Mesh(outGeo, flameMat(0.95)), 'Fire-flames-outside', 10);
   // Depth for the flames' cores outdoors, so the property blur keeps them sharp against the sky.
-  add(new THREE.Mesh(outGeo, shader(FLAME_VERT, FLAME_FRAG, { uGain: { value: 1 }, uDepthCut: { value: 0.3 } },
+  add(new THREE.Mesh(outGeo, shader(FLAME_VERT, FLAME_FRAG, { uGain: { value: 1 }, uDepthCut: { value: 0.3 }, uNear: near },
     { defines: { DEPTH_ONLY: '' }, colorWrite: false, depthWrite: true })), 'Fire-flames-outside-depth', 11);
 
   // Ceiling: a dark hot-smoke layer with flames rolling through it, and a thinner layer below.
@@ -289,7 +292,7 @@ export function buildStoreFire({ mobile = false, spread = false, reducedMotion =
   const ceilLevel = { value: spread ? 0 : 1 };
   sheet(CEIL_Y - 0.04, shader(SHEET_VERT, SMOKE_LAYER_FRAG, { uLevel: ceilLevel, uOpacity: { value: 0.82 }, uGlow: { value: 1 } }), 'Fire-smoke-ceiling', 8);
   sheet(CEIL_Y - 0.38, shader(SHEET_VERT, SMOKE_LAYER_FRAG, { uLevel: ceilLevel, uOpacity: { value: 0.32 }, uGlow: { value: 0.6 } }), 'Fire-smoke-layer', 8);
-  sheet(CEIL_Y - 0.2, shader(SHEET_VERT, ROLLOVER_FRAG, { uLevel: ceilLevel, uGain: { value: 1.4 } }, { blending: THREE.AdditiveBlending }), 'Fire-rollover', 9);
+  sheet(CEIL_Y - 0.2, shader(SHEET_VERT, ROLLOVER_FRAG, { uLevel: ceilLevel, uGain: { value: 0.8 } }, { blending: THREE.AdditiveBlending }), 'Fire-rollover', 9);
 
   // Smoke plume from the roof and the window heads.
   const r = rng(91), nSmoke = mobile ? 70 : 180;
