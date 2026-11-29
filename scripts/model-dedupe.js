@@ -26,6 +26,15 @@ export const DEDUPE = Object.freeze({
   coverEps: 0.0015,  // a sample point counts as covered within 1.5 mm (relative to the kept triangle's size)
   lookEps: 0.002,    // texture coordinates this close look the same
   cell: 2.0,         // grid for finding kept triangles near a point (m)
+  // Ground lying just under other ground (an upward face wholly covered by
+  // another upward face of the same mesh 0.5-50 mm above it) cannot be seen,
+  // but at a distance the two swap in the depth buffer: dropped as well.
+  under: Object.freeze([0.0005, 0.05]), upY: 0.95,
+  // The model also lays a grass sheet under its paving: 20-60 cm under the
+  // lot, 5-20 cm under the frontage road and I-35 (about 35,000 m2). Grass
+  // wholly covered by any other upward face (not a car) this far above it is
+  // dropped across meshes; deeper grass (under the I-35 deck) can be seen.
+  buried: Object.freeze([0.0005, 0.6]),
   grass: Object.freeze([0.703, 0.711]) // palette u of the lawn cell (scripts/lawn.js)
 });
 
@@ -125,6 +134,88 @@ export function coveredTriangles(xyz, index, uv, twoSided, D = DEDUPE) {
   }
   const out = { drop: [], faces: [] };
   for (let t = 0; t < n; t++) { if (drop[t]) out.drop.push(t); else if (face[t]) out.faces.push(t); }
+  return out;
+}
+
+// Upward faces (local +Y; the generator only asks for meshes whose node is
+// not tilted) wholly covered by another upward face of the same mesh lying
+// D.under metres above them. skip: triangles already dropped (not covers).
+// Returns triangle numbers, in order.
+export function coveredFromAbove(xyz, index, skip = new Set(), D = DEDUPE) {
+  const n = index ? index.length / 3 : xyz.length / 9, vi = (t, k) => index ? index[t * 3 + k] : t * 3 + k;
+  const X = k => xyz[3 * k], Y = k => xyz[3 * k + 1], Z = k => xyz[3 * k + 2], C = D.cell;
+  const up = [], grid = new Map(), cellKey = (i, j) => (i + 32768) * 65536 + j + 32768;
+  for (let t = 0; t < n; t++) {
+    if (skip.has(t)) continue;
+    const a = vi(t, 0), b = vi(t, 1), c = vi(t, 2);
+    const ux = X(b) - X(a), uy = Y(b) - Y(a), uz = Z(b) - Z(a), wx = X(c) - X(a), wy = Y(c) - Y(a), wz = Z(c) - Z(a);
+    const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, L = Math.hypot(nx, ny, nz);
+    if (L < 1e-9 || ny / L < D.upY) continue;
+    up.push(t);
+    const x0 = Math.floor(Math.min(X(a), X(b), X(c)) / C), x1 = Math.floor(Math.max(X(a), X(b), X(c)) / C);
+    const z0 = Math.floor(Math.min(Z(a), Z(b), Z(c)) / C), z1 = Math.floor(Math.max(Z(a), Z(b), Z(c)) / C);
+    if ((x1 - x0 + 1) * (z1 - z0 + 1) > 4096) continue;
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = cellKey(i, j); let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(t); }
+  }
+  // height of triangle k above (x, z), or NaN when (x, z) is outside it (1.5 mm tolerance)
+  const e = D.coverEps;
+  const heightAt = (k, x, z) => {
+    const a = vi(k, 0), b = vi(k, 1), c = vi(k, 2);
+    const d = (Z(b) - Z(c)) * (X(a) - X(c)) + (X(c) - X(b)) * (Z(a) - Z(c));
+    if (Math.abs(d) < 1e-12) return NaN;
+    const w0 = ((Z(b) - Z(c)) * (x - X(c)) + (X(c) - X(b)) * (z - Z(c))) / d, w1 = ((Z(c) - Z(a)) * (x - X(c)) + (X(a) - X(c)) * (z - Z(c))) / d, w2 = 1 - w0 - w1;
+    const h0 = Math.abs(d) / Math.hypot(X(c) - X(b), Z(c) - Z(b)), h1 = Math.abs(d) / Math.hypot(X(a) - X(c), Z(a) - Z(c)), h2 = Math.abs(d) / Math.hypot(X(b) - X(a), Z(b) - Z(a));
+    return w0 * h0 >= -e && w1 * h1 >= -e && w2 * h2 >= -e ? w0 * Y(a) + w1 * Y(b) + w2 * Y(c) : NaN;
+  };
+  const out = [];
+  for (const t of up) {
+    const a = vi(t, 0), b = vi(t, 1), c = vi(t, 2);
+    const covered = (x, y, z) => {
+      for (const k of grid.get(cellKey(Math.floor(x / C), Math.floor(z / C))) || []) {
+        if (k === t) continue;
+        const h = heightAt(k, x, z) - y;
+        if (h >= D.under[0] && h <= D.under[1]) return true;
+      }
+      return false;
+    };
+    const P = [[X(a), Y(a), Z(a)], [X(b), Y(b), Z(b)], [X(c), Y(c), Z(c)]], m = (p, q) => p.map((v, i) => (v + q[i]) / 2);
+    const pts = [P.reduce((s, p) => s.map((v, i) => v + p[i] / 3), [0, 0, 0]), ...P, m(P[0], P[1]), m(P[1], P[2]), m(P[2], P[0])];
+    if (pts.every(p => covered(...p))) out.push(t);
+  }
+  return out;
+}
+
+// Across meshes: which `lower` faces (flat world-space triangles, 9 numbers
+// each) are wholly covered by `cover` faces lying D.buried metres above them.
+// Both are taken to face up (the caller filters). Returns lower indices.
+export function buriedUnder(lower, cover, D = DEDUPE) {
+  const C = D.cell, grid = new Map(), cellKey = (i, j) => (i + 32768) * 65536 + j + 32768;
+  for (let k = 0, n = cover.length / 9; k < n; k++) {
+    const o = 9 * k, x0 = Math.floor(Math.min(cover[o], cover[o + 3], cover[o + 6]) / C), x1 = Math.floor(Math.max(cover[o], cover[o + 3], cover[o + 6]) / C);
+    const z0 = Math.floor(Math.min(cover[o + 2], cover[o + 5], cover[o + 8]) / C), z1 = Math.floor(Math.max(cover[o + 2], cover[o + 5], cover[o + 8]) / C);
+    if ((x1 - x0 + 1) * (z1 - z0 + 1) > 4096) continue;
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const key = cellKey(i, j); let l = grid.get(key); if (!l) grid.set(key, l = []); l.push(k); }
+  }
+  const e = D.coverEps;
+  const heightAt = (k, x, z) => {
+    const o = 9 * k, ax = cover[o], az = cover[o + 2], bx = cover[o + 3], bz = cover[o + 5], cx = cover[o + 6], cz = cover[o + 8];
+    const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+    if (Math.abs(d) < 1e-12) return NaN;
+    const w0 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, w1 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d, w2 = 1 - w0 - w1;
+    const h0 = Math.abs(d) / Math.hypot(cx - bx, cz - bz), h1 = Math.abs(d) / Math.hypot(ax - cx, az - cz), h2 = Math.abs(d) / Math.hypot(bx - ax, bz - az);
+    return w0 * h0 >= -e && w1 * h1 >= -e && w2 * h2 >= -e ? w0 * cover[o + 1] + w1 * cover[o + 4] + w2 * cover[o + 7] : NaN;
+  };
+  const covered = (x, y, z) => {
+    for (const k of grid.get(cellKey(Math.floor(x / C), Math.floor(z / C))) || []) { const h = heightAt(k, x, z) - y; if (h >= D.buried[0] && h <= D.buried[1]) return true; }
+    return false;
+  };
+  const out = [];
+  for (let t = 0, n = lower.length / 9; t < n; t++) {
+    const o = 9 * t, P = [[lower[o], lower[o + 1], lower[o + 2]], [lower[o + 3], lower[o + 4], lower[o + 5]], [lower[o + 6], lower[o + 7], lower[o + 8]]];
+    const m = (p, q) => p.map((v, i) => (v + q[i]) / 2);
+    const pts = [P.reduce((s, p) => s.map((v, i) => v + p[i] / 3), [0, 0, 0]), ...P, m(P[0], P[1]), m(P[1], P[2]), m(P[2], P[0])];
+    if (pts.every(p => covered(...p))) out.push(t);
+  }
   return out;
 }
 

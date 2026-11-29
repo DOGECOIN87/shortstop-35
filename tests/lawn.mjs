@@ -112,16 +112,15 @@ assert.deepEqual(others, ['0.707'], 'exactly one palette cell is lawn');
   // the dry tint is a straw colour darker than white and warmer than the grass
   const [r, g, b] = LAWN.dry; assert.ok(r > b && g > b && r < 1);
 }
-// Grass is drawn a few depth steps nearer than ground lying on it (no flicker), and only the grass cell.
+// Grass gets no depth bias: it must never come up through the streets, the lot
+// or the page's own roads and markings laid on the ground with small offsets.
 {
   const m = new THREE.MeshStandardMaterial({ name: LAWN.material, map: new THREE.Texture() });
   patchLawnMaterial(m);
   const sh = { uniforms: {}, vertexShader: '#include <common>\nvoid main(){\n#include <begin_vertex>\n#include <project_vertex>\n}', fragmentShader: '#include <common>\nvoid main(){\n#include <map_fragment>\n}' };
   m.onBeforeCompile(sh);
-  assert.match(sh.vertexShader, /if \(vMapUv\.x > lnCellMin && vMapUv\.x < lnCellMax\) gl_Position\.z -= lnDepthBias \* gl_Position\.w;/);
-  assert.ok(sh.vertexShader.indexOf('lnDepthBias * gl_Position.w') > sh.vertexShader.indexOf('#include <project_vertex>'), 'bias after projection');
-  assert.equal(sh.uniforms.lnDepthBias.value, LAWN.depthBias);
-  assert.ok(LAWN.depthBias > 8 * 2 / 2 ** 24 && LAWN.depthBias < 1e-5, 'a few tens of 24-bit depth steps');
+  assert.ok(!/gl_Position\.z\s*[-+]?=/.test(sh.vertexShader), 'no clip-space depth change');
+  assert.ok(!('depthBias' in LAWN) && !m.polygonOffset, 'no bias, no polygon offset');
 }
 // The page lifts the near plane with the camera's height (depth precision in the high views).
 {

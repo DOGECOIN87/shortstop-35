@@ -31,13 +31,12 @@ export const LAWN = Object.freeze({
   // Straw tint of the dry patches (linear RGB) and how far they go toward it.
   dry: Object.freeze([0.34, 0.29, 0.12]), dryAmount: 0.5,
   // Brightness swings of patches, clumps, tufts and blades (fractions).
-  patch: 0.22, clump: 0.16, tuft: 0.1, blade: 0.16,
-  // The model lays some grass exactly on other ground (same mesh, same
-  // material, 0 cm apart), which flickers as the camera moves. Grass is drawn
-  // this far nearer in clip-space depth (about 20 steps of a 24-bit depth
-  // buffer), so it always wins over a surface lying on it, like a polygon
-  // offset that only applies to the grass cell.
-  depthBias: 2.4e-6
+  patch: 0.22, clump: 0.16, tuft: 0.1, blade: 0.16
+  // No depth bias on the grass: a fixed clip-space bias grows with distance
+  // squared (over 30 cm at 170 m from a street-level camera), which brought
+  // the buried grass sheet up through the streets and beat the page's own
+  // roads and markings laid on the ground. Ground lying a few mm under or over
+  // the grass is dropped from the model instead (scripts/model-dedupe.js).
 });
 
 export const FOLIAGE = Object.freeze({
@@ -131,23 +130,18 @@ if (fgOn > 0.5) {
 export function patchLawnMaterial(material, L = LAWN, F = FOLIAGE) {
   if (!material || material.userData.lawn) return false;
   material.userData.lawn = true;
-  material.userData.lawnBias = { value: L.depthBias };
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (sh, renderer) => {
     if (previous) previous(sh, renderer);
     Object.assign(sh.uniforms, {
       lnDry: { value: new THREE.Color(...L.dry) }, lnDryAmt: { value: L.dryAmount },
       lnPatch: { value: L.patch }, lnClump: { value: L.clump }, lnTuft: { value: L.tuft }, lnBlade: { value: L.blade },
-      lnCellMin: { value: L.cellMin }, lnCellMax: { value: L.cellMax }, lnDepthBias: material.userData.lawnBias,
+      lnCellMin: { value: L.cellMin }, lnCellMax: { value: L.cellMax },
       fgCellMin: { value: F.cellMin }, fgCellMax: { value: F.cellMax }, fgScale: { value: F.scale }, fgBump: { value: F.bump },
       fgRough: { value: F.roughness }, fgUnder: { value: F.underside }
     });
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vLawnW;\nuniform float lnCellMin, lnCellMax, lnDepthBias;')
-      .replace('#include <project_vertex>', `#include <project_vertex>
-  #ifdef USE_MAP
-  if (vMapUv.x > lnCellMin && vMapUv.x < lnCellMax) gl_Position.z -= lnDepthBias * gl_Position.w;
-  #endif`)
+      .replace('#include <common>', '#include <common>\nvarying vec3 vLawnW;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
   {
     vec4 lw = vec4(transformed, 1.0);

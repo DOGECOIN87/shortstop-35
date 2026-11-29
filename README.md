@@ -189,28 +189,31 @@ Test: `node --experimental-default-type=module tests/store-fire.mjs`.
   triangles inside each stall). The silver BMW sedans in the outer stalls stay.
   Test: `node --experimental-default-type=module tests/parked-cars.mjs`.
 - **Ground flicker**: probing all 217,000 upward-facing ground triangles found
-  about 184 m² of the model's grass lying exactly on other ground in the same
-  mesh and material (0 cm apart), plus grass within 2-3 cm of a curb island and
-  the frontage walk. Those swap depth order as the camera moves, so grass
-  blinked in and out. The grass cell is now drawn about 20 depth-buffer steps
-  nearer (`scripts/lawn.js`: a polygon offset that applies only to the grass
-  cell), and the camera's near plane moves out with its height (0.1 m at street
-  level and inside, up to 2 m in the plans), which makes depth 10-20x more
-  precise in the high views.
+  grass lying on other ground in the same mesh (7 m² within 4 mm, 66 m² within
+  4-15 mm, 137 m² within 15-50 mm), plus grass within 2-3 cm of a curb island
+  and the frontage walk. The camera's near plane moves out with its height
+  (0.1 m at street level and inside, up to 2 m in the plans), which makes depth
+  10-20x more precise in the high views. Ground faces wholly covered by other
+  ground 0.5-50 mm above them are dropped with the duplicates (below).
+  A first attempt drew the grass a fixed amount nearer in the depth buffer.
+  That amount grows with distance squared (over 30 cm at 170 m from a
+  street-level camera), so from some views the buried grass sheet came up
+  through the streets and beat the page's own roads and markings. It has been
+  removed.
 - **Blinking surfaces** (`scripts/model-dedupe.js`): the Blender export lists
   some surfaces twice inside its merged meshes: the same quad again (often
   split along the other diagonal), or both faces of a zero-thickness panel
   such as the dumpster enclosure's gate and lid. The copies sit exactly on top
   of each other, so they swap depth order as the camera moves. In the current
-  .glb, 1,865 triangles in 10 meshes are copies that look the same as the
-  surface under them, and the page drops them. Another 294 are the two faces
-  of panels coloured differently on each side (roof sheets over their
-  ceilings, the undersides of slabs lying on the lot). Both faces are kept,
-  but drawn one-sided, so each is seen only from its own side. The lists are
-  worked out offline and stored in `scripts/model-duplicates.js`, so loading
-  only rebuilds a few index buffers. After changing the .glb, run
-  `node tools/dedupe-model.mjs`; until then,
-  `node --experimental-default-type=module tests/model-dedupe.mjs` fails.
+  .glb, 1,990 triangles in 11 meshes are copies that look the same as the
+  surface under them, or ground lying just under other ground, and the page
+  drops them. Another 294 are the two faces of panels coloured differently on
+  each side (roof sheets over their ceilings, the undersides of slabs lying on
+  the lot). Both faces are kept, but drawn one-sided, so each is seen only
+  from its own side. The lists are worked out offline and stored in
+  `scripts/model-duplicates.js`, so loading only rebuilds a few index
+  buffers. After changing the .glb, run `node tools/dedupe-model.mjs`; until
+  then, `node --experimental-default-type=module tests/model-dedupe.mjs` fails.
 
 ## Store interior — 2026-11-28 (plan and block-out; detailing waits for the owner)
 

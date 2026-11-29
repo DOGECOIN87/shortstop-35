@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from '../vendor/three.module.js';
-import { DEDUPE, dedupeMesh, splitTriangles, applyModelDuplicates, unrun, toRuns } from '../scripts/model-dedupe.js';
+import { DEDUPE, dedupeMesh, splitTriangles, applyModelDuplicates, coveredFromAbove, buriedUnder, unrun, toRuns } from '../scripts/model-dedupe.js';
 import { MODEL_DUPLICATES } from '../scripts/model-duplicates.js';
 import { findDuplicates, MODEL } from '../tools/dedupe-model.mjs';
 
@@ -84,6 +84,35 @@ const LEAF_INDEX = [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 7, 5, 8, 9, 10, 8, 10, 11];
   assert.ok(0.707 > DEDUPE.grass[0] && 0.707 < DEDUPE.grass[1]);
   assert.equal(dedupeMesh(m, THREE).dropped, 1);
   assert.deepEqual(idx(m), [3, 4, 5], 'the grass stays');
+}
+// Ground lying just under other ground: an upward face wholly covered from
+// 0.5-50 mm above goes; one partly covered, one further down, a face under a
+// surface it touches, or a downward face (a canopy's ceiling under its deck) stays.
+{
+  const quad = (x0, z0, x1, z1, y, down = false) => down ? [x0, y, z0, x1, y, z1, x0, y, z1, x0, y, z0, x1, y, z0, x1, y, z1] : [x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0];
+  const xyz = new Float64Array([
+    ...quad(0, 0, 1, 1, 0),            // 0,1   concrete ...
+    ...quad(-0.5, -0.5, 1.5, 1.5, 0.01),// 2,3   ... under grass 1 cm above it: goes
+    ...quad(3, 0, 4, 1, 0),            // 4,5   concrete ...
+    ...quad(3.5, 0, 5, 1, 0.01),       // 6,7   ... only half under the grass: stays
+    ...quad(6, 0, 7, 1, 0),            // 8,9   ground ...
+    ...quad(6, 0, 7, 1, 0.15),         // 10,11 ... 15 cm under a curb top: stays
+    ...quad(8, 0, 9, 1, 0, true),      // 12,13 a ceiling (downward) ...
+    ...quad(8, 0, 9, 1, 0.012)         // 14,15 ... under its deck: stays
+  ]);
+  assert.deepEqual(coveredFromAbove(xyz, null), [0, 1]);
+  assert.deepEqual(coveredFromAbove(xyz, null, new Set([2, 3])), [], 'a dropped face covers nothing');
+  assert.ok(DEDUPE.under[1] <= 0.05 && DEDUPE.under[0] > 0, 'only a few cm, never touching');
+}
+// Grass buried under paving in other meshes: covered from 0.5 mm to 60 cm above
+// goes; grass under the elevated highway deck (5 m) or half under a road stays.
+{
+  const tri = (x0, z0, x1, z1, y) => [x0, y, z0, x0, y, z1, x1, y, z1];
+  const grass = new Float64Array([...tri(0, 0, 1, 1, 0), ...tri(3, 0, 4, 1, 0), ...tri(6, 0, 7, 1, 0)]);
+  const road = new Float64Array([...tri(-1, -1, 3, 3, 0.35).slice(0, 9), ...[-1, 0.35, -1, 3, 0.35, 3, 3, 0.35, -1],   // a road 35 cm above the first
+    ...tri(2.5, -1, 9, 3, 5.5), ...[2.5, 5.5, -1, 9, 5.5, 3, 9, 5.5, -1]]);                                            // a deck 5.5 m above the others
+  assert.deepEqual(buriedUnder(grass, road), [0]);
+  assert.ok(DEDUPE.buried[1] <= 0.6, 'only grass a little under the paving');
 }
 // Runs and the applier: meshes found through the loader's associations, not names.
 {
