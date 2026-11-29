@@ -197,6 +197,20 @@ Test: `node --experimental-default-type=module tests/store-fire.mjs`.
   cell), and the camera's near plane moves out with its height (0.1 m at street
   level and inside, up to 2 m in the plans), which makes depth 10-20x more
   precise in the high views.
+- **Blinking surfaces** (`scripts/model-dedupe.js`): the Blender export lists
+  some surfaces twice inside its merged meshes: the same quad again (often
+  split along the other diagonal), or both faces of a zero-thickness panel
+  such as the dumpster enclosure's gate and lid. The copies sit exactly on top
+  of each other, so they swap depth order as the camera moves. In the current
+  .glb, 1,865 triangles in 10 meshes are copies that look the same as the
+  surface under them, and the page drops them. Another 294 are the two faces
+  of panels coloured differently on each side (roof sheets over their
+  ceilings, the undersides of slabs lying on the lot). Both faces are kept,
+  but drawn one-sided, so each is seen only from its own side. The lists are
+  worked out offline and stored in `scripts/model-duplicates.js`, so loading
+  only rebuilds a few index buffers. After changing the .glb, run
+  `node tools/dedupe-model.mjs`; until then,
+  `node --experimental-default-type=module tests/model-dedupe.mjs` fails.
 
 ## Store interior — 2026-11-28 (plan and block-out; detailing waits for the owner)
 
