@@ -255,17 +255,35 @@ Test: `node --experimental-default-type=module tests/interior.mjs`.
   shrubs and other ground colours keep their own look.
 - **Sky**: a soft glow, corona and small disc around the sun, white by day,
   orange at golden hour, none at night, dimmed by cloud, rain and fog; a pale
-  band along the horizon.
+  band along the horizon. Clouds are a drifting layer in the sky shader (lit
+  on the sun's side, coloured by the time of day, cover from the live weather;
+  fair-weather cumulus on the presets) instead of the low sphere clusters.
+- **Trees**: the foliage blobs (same palette material, the darker cell next to
+  the lawn) get leaf clumps from 3D noise in world metres: a bumped normal,
+  light and dark clumps with yellow-green tips, darker undersides and a matt
+  finish instead of the palette's satin sheen.
+- **Golden hour**: the fill light takes the sky's warm colour (it was the day's
+  pale blue, which turned the lot lavender), a little stronger, and the sky
+  cools to blue-violet away from the sun instead of being orange all round.
+- **Street lights** (`scripts/street-lights.js`): the model's three ~12 m LED
+  street lights (one merged, always-glowing lens mesh) are found by clustering
+  the lens vertices; each gets a shadowless downward spot light on desktop, so
+  the road, kerbs and lawns get pools of light at dusk and night, and the
+  lenses dim by day instead of shining at full strength.
+- **Rain**: in Live mode the paving (lot, walks, curbs, roads) darkens and
+  turns glossy with the observed rain, and the cloud layer closes in grey.
 - **Reflections**: the reflection probe now sees ground below the horizon (in
   the time of day's colour) instead of a second copy of the sky, so glass, car
   paint and steel reflect a lot rather than glowing from below. It is
   re-filtered only when the sky or the sun's direction changes.
 - **Ambient occlusion** (`scripts/post-blur.js`, desktop only): contact
-  shadows from the depth buffer at half resolution. Off until it is tuned;
-  preview with `?ao=1`.
+  shadows on the ground from the depth buffer at half resolution -- under
+  cars, round the pump islands, bollards and curbs, at the foot of walls.
+  Only upward-facing surfaces darken, so walls, fascias and signs with small
+  trim stay clean. `?ao=0` turns it off; `?ao=view` shows the term alone.
 - `?debug` also exposes `window.__debugShot(view, time)` and
   `window.__holdFrames` for still screenshots on slow machines.
-Tests: `tests/lawn.mjs`, `tests/sky.mjs`, `tests/ambient-occlusion.mjs`.
+Tests: `tests/lawn.mjs`, `tests/sky.mjs`, `tests/street-lights.mjs`, `tests/ambient-occlusion.mjs`.
 
 ## Cinematic tour and soft surroundings — 2026-11-14
 

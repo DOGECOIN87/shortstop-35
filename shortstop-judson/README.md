@@ -1,5 +1,10 @@
 # Short Stop Judson kitchen page
 
+> **Currently disabled (since November 28, 2026).** `index.html` has been replaced with a
+> "subscription expired" service notice. The full page described below is unchanged in git
+> history at commit `97829f9`. To bring it back, run
+> `git checkout 97829f9 -- shortstop-judson/index.html`, then commit and push to `main`.
+
 `index.html` in this folder is a standalone page (not linked from the Texaco
 site) offering the built-in commercial kitchen at Short Stop Judson for rent.
 Once on `main` it is served at https://shortstop35.store/shortstop-judson/.

@@ -31,19 +31,24 @@ export const PROPERTY = Object.freeze({
 });
 
 // Ambient occlusion (desktop): contact shadows where things meet the ground
-// and in corners -- under the cars, round the pump islands, bollards and curbs,
-// along the store and car-wash walls and under the canopy edge. Scalable
-// Ambient Obscurance (McGuire et al. 2012) on the depth buffer at half
-// resolution: positions and normals are rebuilt from depth, 12 samples on a
-// spiral within `radius` metres, then a depth-aware blur. It fades out with
-// distance and inside the blurred surroundings, and never touches the sky.
+// -- under the cars, round the pump islands, bollards and curbs and along the
+// foot of the store and car-wash walls. Scalable Ambient Obscurance (McGuire
+// et al. 2012) on the depth buffer at half resolution: positions and normals
+// are rebuilt from depth, 12 samples on a spiral within `radius` metres, then
+// a depth-aware blur. Only upward-facing surfaces are darkened (walls, fascias
+// and signs with small trim kept clean), it fades out with distance and inside
+// the blurred surroundings, and never touches the sky.
 export const AO = Object.freeze({
-  radius: 1.1,     // metres
-  bias: 0.035,     // metres: ignores flat ground and depth noise
-  intensity: 1.35,
+  radius: 0.45,    // metres: contact scale
+  // Occluders must rise this far above the surface to count: a base amount
+  // plus a share of the distance, so depth-buffer noise on far, flat roofs and
+  // lots never reads as dirt, and curbs only darken right at their foot.
+  bias: 0.02, biasPerMetre: 0.004,
+  intensity: 1.4,
   samples: 12,
   maxPixels: 70,   // screen radius cap (close-ups)
-  fade: Object.freeze([70, 120]) // metres from the camera: full .. none
+  fade: Object.freeze([45, 90]), // metres from the camera: full .. none
+  up: Object.freeze([0.45, 0.8])  // world-up normal component: none .. full
 });
 const MAX_POINTS = 32, MAX_SEGS = 48;
 
@@ -229,7 +234,7 @@ export function createPostPipeline(renderer, { samples = 4, bloom = true, ao = f
     }`, { tColor: { value: sceneRT.texture }, texel: { value: new THREE.Vector2() }, threshold: { value: 0.78 } });
   // 3b) ambient obscurance at half resolution (SAO), then a depth-aware blur
   const aoPass = pass(AO_GLSL + `
-    uniform float radius, bias, intensity, projScale, maxPixels; uniform vec2 fade; varying vec2 vUv;
+    uniform float radius, bias, biasPerMetre, intensity, projScale, maxPixels; uniform vec2 fade, upRange; uniform mat4 camWorld; varying vec2 vUv;
     void main(){
       float z = texture2D(tDepth, vUv).x;
       if (z >= 0.99999) { gl_FragColor = vec4(1.0); return; }
@@ -241,19 +246,22 @@ export function createPostPipeline(renderer, { samples = 4, bloom = true, ao = f
       vec3 pr = aoView(vUv + vec2(texel.x, 0.0)) - P, pl = P - aoView(vUv - vec2(texel.x, 0.0));
       vec3 pu = aoView(vUv + vec2(0.0, texel.y)) - P, pd = P - aoView(vUv - vec2(0.0, texel.y));
       vec3 n = normalize(cross(abs(pr.z) < abs(pl.z) ? pr : pl, abs(pu.z) < abs(pd.z) ? pu : pd));
+      keep *= smoothstep(upRange.x, upRange.y, (camWorld * vec4(n, 0.0)).y); // ground and tops only
+      if (keep <= 0.0) { gl_FragColor = vec4(1.0); return; }
       float spin = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-      float r2 = radius * radius, sum = 0.0;
+      float r2 = radius * radius, sum = 0.0, b = bias + biasPerMetre * dist;
       for (int i = 0; i < ${AO.samples}; i++) {
         float a = (float(i) + 0.5) / ${AO.samples}.0, th = a * 6.2831853 * 7.0 + spin;
         vec3 v = aoView(vUv + vec2(cos(th), sin(th)) * a * rpx * texel) - P;
         float vv = dot(v, v), f = max(r2 - vv, 0.0);
-        sum += f * f * f * max((dot(v, n) - bias) / (0.01 + vv), 0.0);
+        sum += f * f * f * max((dot(v, n) - b) / (0.01 + vv), 0.0);
       }
       float occ = max(0.0, 1.0 - sum * intensity * 5.0 / (r2 * r2 * r2 * ${AO.samples}.0));
       gl_FragColor = vec4(vec3(mix(1.0, occ, keep)), 1.0);
     }`, { tDepth: { value: depthTexture }, invProj: { value: new THREE.Matrix4() }, texel: { value: new THREE.Vector2() },
-    radius: { value: AO.radius }, bias: { value: AO.bias }, intensity: { value: AO.intensity }, projScale: { value: 1 },
-    maxPixels: { value: AO.maxPixels }, fade: { value: new THREE.Vector2(...AO.fade) } });
+    radius: { value: AO.radius }, bias: { value: AO.bias }, biasPerMetre: { value: AO.biasPerMetre }, intensity: { value: AO.intensity }, projScale: { value: 1 },
+    maxPixels: { value: AO.maxPixels }, fade: { value: new THREE.Vector2(...AO.fade) },
+    upRange: { value: new THREE.Vector2(...AO.up) }, camWorld: { value: new THREE.Matrix4() } });
   const aoBlur = pass(AO_GLSL + `
     uniform sampler2D tAO; uniform vec2 dir; varying vec2 vUv;
     void main(){
@@ -268,8 +276,9 @@ export function createPostPipeline(renderer, { samples = 4, bloom = true, ao = f
     tAO: { value: null }, dir: { value: new THREE.Vector2() } });
   // 4) composite to the canvas (values are already display-encoded)
   const comp = pass(MASK_GLSL + `
-    uniform sampler2D tColor, tBlur, tBloom, tAO; uniform float bloomStrength, desaturate, vignette, aoStrength; varying vec2 vUv;
+    uniform sampler2D tColor, tBlur, tBloom, tAO; uniform float bloomStrength, desaturate, vignette, aoStrength, aoView; varying vec2 vUv;
     void main(){
+      if (aoView > 0.5) { gl_FragColor = vec4(vec3(texture2D(tAO, vUv).r), 1.0); return; }
       vec3 sharp = texture2D(tColor, vUv).rgb;
       float m = blurMask(vUv);
       if (aoStrength > 0.0) sharp *= mix(1.0, texture2D(tAO, vUv).r, aoStrength * (1.0 - m));
@@ -282,7 +291,7 @@ export function createPostPipeline(renderer, { samples = 4, bloom = true, ao = f
       c *= mix(1.0, smoothstep(1.15, 0.25, r), vignette);
       gl_FragColor = vec4(c, 1.0);
     }`, { ...maskUniforms(), tColor: { value: sceneRT.texture }, tBlur: { value: blurA.texture }, tBloom: { value: bloomA.texture },
-    tAO: { value: aoA.texture }, aoStrength: { value: 0 },
+    tAO: { value: aoA.texture }, aoStrength: { value: 0 }, aoView: { value: 0 },
     bloomStrength: { value: 0.2 }, desaturate: { value: PROPERTY.desaturate }, vignette: { value: PROPERTY.vignette } });
   let aoStrength = ao ? 1 : 0;
   const masked = [down.uniforms, comp.uniforms];
@@ -303,6 +312,8 @@ export function createPostPipeline(renderer, { samples = 4, bloom = true, ao = f
     setBloom(strength) { comp.uniforms.bloomStrength.value = bloom ? strength : 0; },
     // 0 turns the ambient occlusion off (always off unless created with ao: true).
     setAO(strength) { aoStrength = ao ? Math.max(0, strength) : 0; },
+    // Show the occlusion term alone (tuning: ?ao=view).
+    showAO(on) { comp.uniforms.aoView.value = on && ao ? 1 : 0; },
     get aoEnabled() { return ao; },
     setSize(width, height) {
       size.set(Math.max(1, width), Math.max(1, height));
@@ -331,6 +342,7 @@ export function createPostPipeline(renderer, { samples = 4, bloom = true, ao = f
       comp.uniforms.aoStrength.value = aoStrength;
       if (aoStrength > 0) {
         aoPass.uniforms.invProj.value.copy(camera.projectionMatrixInverse); aoBlur.uniforms.invProj.value.copy(camera.projectionMatrixInverse);
+        aoPass.uniforms.camWorld.value.copy(camera.matrixWorld);
         aoPass.uniforms.projScale.value = camera.projectionMatrix.elements[5] * size.y / 2; // pixels per metre at 1 m
         run(aoPass, aoA);
         aoBlur.uniforms.tAO.value = aoA.texture; aoBlur.uniforms.dir.value.set(2 / size.x, 0); run(aoBlur, aoB);

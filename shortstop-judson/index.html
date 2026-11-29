@@ -1,857 +1,116 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>shortstop-judson | Full Commercial Kitchen for Rent in San Antonio</title>
-<meta name="description" content="Rent a full commercial kitchen inside the Short Stop Judson gas station at Loop 1604 &amp; Judson Rd, San Antonio, TX: exhaust hood, fryers, flattop, rapid-cook ovens and a walk-in cooler and freezer. Book a walkthrough.">
-<link rel="canonical" href="https://shortstop35.store/shortstop-judson/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Commercial kitchen for rent | Short Stop Judson">
-<meta property="og:description" content="A full built-in commercial kitchen inside a privately owned gas station at Loop 1604 &amp; Judson, San Antonio. Hood, fryers, flattop, rapid-cook ovens, walk-in cooler and freezer. Book a walkthrough.">
-<meta property="og:url" content="https://shortstop35.store/shortstop-judson/">
-<meta property="og:image" content="https://shortstop35.store/shortstop-judson/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Short Stop logo with the words Full commercial kitchen for rent">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#143236">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Website suspended</title>
+<!-- Temporary service notice. The full listing page is kept in git history; see README for how to restore it. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="This website is temporarily unavailable. The subscription has expired and must be renewed to restore service.">
+<meta property="og:title" content="Website suspended">
+<meta property="og:description" content="This website is temporarily unavailable pending subscription renewal.">
+<meta name="theme-color" content="#eef0f2">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" as="image" href="logo-256.webp" type="image/webp">
-<link rel="preload" as="font" href="fonts/archivo-var.woff2" type="font/woff2" crossorigin>
-<script>
-/*
-  Listing details. Fill these in and commit; the page updates itself.
-  Leave a value empty ("") to keep it off the page.
-*/
-const LISTING = {
-  phone: "",        // owner's number, e.g. "(210) 555-0123"; shows Call / Text buttons
-  email: "",        // where inquiries go; the form opens the visitor's email app addressed here
-  address: "Loop 1604 & Judson Rd, San Antonio, TX",   // shown on the page, with an "Open in maps" link
-  rates: {
-    shift: "",      // e.g. "$__ / hour"
-    monthly: "",    // e.g. "$__ / month"
-    lease: "",      // e.g. "Ask the owner"
-    summary: ""     // one line for the contact card, e.g. "Hourly, monthly or lease"
-  }
-};
-// Set before the page draws, so buttons that depend on the listing never move after it loads.
-document.documentElement.classList.replace("no-js", "js");
-if (!LISTING.phone && !LISTING.email) document.documentElement.classList.add("booking-off");
-</script>
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <style>
-  /* Archivo (headings: a sturdy grotesk with a width axis, like shop signage) and Inter (text), both
-     self-hosted and cut to the characters the page uses. "optional": a font that isn't there by first
-     paint is skipped for that visit, so text never jumps when it arrives. */
-  @font-face{font-family:"Archivo";src:url(fonts/archivo-var.woff2) format("woff2");font-weight:600 900;font-stretch:100% 125%;font-style:normal;font-display:optional}
-  @font-face{font-family:"Inter";src:url(fonts/inter-var.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:optional}
+  @font-face{font-family:"Inter";src:url("fonts/inter-var.woff2") format("woff2");font-weight:100 900;font-display:swap}
   :root{
-    /* from the Short Stop logo: teal ring, cream lettering, red car, sage ground, gold headlights */
-    --ink:#143236; --ink-2:#1c4044; --ink-3:#26504f; --teal:#204649;
-    --steel:#c4cad1; --steel-2:#e6e9ec; --steel-3:#f3f4f5;
-    --paper:#f5f3e6; --sage:#ccddd1; --line:#dedbc9; --muted:#4f6266; --muted-dark:#a9c1c0;
-    --red:#d0341b; --red-2:#b92d18; --brand-red:#e93f24; --amber:#eebe54; --amber-soft:#f6dc9a;
-    --field-line:#7b898c; /* --muted lightened: 3.6:1 on white, for form field edges */
-    --radius:16px;
-    /* depth: one light source above, so shadows fall downward; each level pairs a tight contact
-       shadow with a softer ambient one. e1 = content cards at rest, e2 = featured or interactive
-       pieces (and a card being hovered), e3 = the hero picture, fixed bars and overlays */
-    --e1:0 1px 1px rgba(20,50,54,.05),0 2px 4px rgba(20,50,54,.05),0 10px 20px -8px rgba(20,50,54,.14);
-    --e2:0 1px 2px rgba(20,50,54,.07),0 6px 12px -2px rgba(20,50,54,.09),0 22px 40px -14px rgba(20,50,54,.28);
-    --e3:0 2px 4px rgba(0,0,0,.14),0 18px 36px -8px rgba(0,0,0,.34),0 46px 90px -24px rgba(0,0,0,.5);
-    /* on the dark teal sections a surface rises by getting lighter and catching a top highlight */
-    --lift-dark:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.25),0 14px 28px -12px rgba(0,0,0,.45);
-    --btn-shadow:0 1px 2px rgba(20,50,54,.25),0 6px 14px -4px rgba(208,52,27,.45);
-    --measure:54ch; /* body text: about 60 to 72 characters a line */
-    /* type scale, ratio 1.25 from 16 px: 12.8, 16, 20, 25, 31, 39, 61 (rem, so a larger default
-       font size in the browser scales the page too) */
-    --s-1:.8rem; --s0:1rem; --s1:1.25rem; --s2:1.5625rem; --s3:1.953rem; --s4:2.441rem; --s6:3.815rem;
-    --gap:24px; /* card gutters, on the 8 px spacing grid; two-column splits use the golden ratio (1.618fr 1fr) */
-    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-    --text:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    --display:"Archivo","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --bg:#eef0f2; --card:#ffffff; --fg:#1b1f24; --muted:#5b6470; --line:#dde1e6; --soft:#f6f7f9;
+    --warn:#b45309; --warn-bg:#fff6e5; --warn-line:#f2c46d; --bar:#d97706;
+    color-scheme:light;
   }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  body{font-family:var(--text);color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-wrap:break-word}
-  @supports (overflow:clip){body{overflow-x:clip}}
-  a{color:inherit}
-  img,svg{display:block;max-width:100%}
-  /* focus ring: ink on the light sections, gold on the dark ones (both 3:1 or better against the section) */
-  :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-  header :focus-visible,.hero :focus-visible,.why :focus-visible,.contact :focus-visible,footer :focus-visible,.mbar :focus-visible,.value-tour :focus-visible,.skip:focus-visible{outline-color:var(--amber)}
-  .contact form.inquiry :focus-visible{outline-color:var(--ink)}
-  [tabindex="-1"]:focus{outline:none}   /* main and the contact section take focus only from code */
-  .skip{position:absolute;left:-999px;top:8px;background:#fff;color:var(--ink);padding:10px 14px;border-radius:8px;z-index:100;font-weight:700}
-  .skip:focus{left:8px}
-  .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
-  @media(max-width:600px){.wrap{padding:0 16px}:root{--gap:16px}}
-  @media(min-width:1700px){.wrap{max-width:1240px}}
-
-  /* Header */
-  header{position:sticky;top:0;z-index:50;background:rgba(20,50,54,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 1px 0 rgba(0,0,0,.2),0 10px 24px -12px rgba(0,0,0,.45);color:#fff}
-  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-  .brand-logo{width:46px;height:46px;flex:0 0 46px;border-radius:50%;box-shadow:0 0 0 2px rgba(245,243,230,.9)}
-  .brand-sub{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted-dark);line-height:1.2}
-  .brand-sub b{display:block;color:#fff;letter-spacing:2.4px}
-  .nav-links{display:flex;gap:8px;font-weight:600;font-size:15px}
-  .nav-links a{text-decoration:none;color:#dfe3e7;padding:10px 8px}
-  .nav-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
-  @media(max-width:880px){.nav-links{display:none}}
-
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;font:inherit;font-weight:800;border-radius:999px;padding:13px 22px;font-size:15px;line-height:1.2;transition:background .2s,border-color .2s,transform .2s;border:2px solid transparent;cursor:pointer;text-align:center;text-wrap:balance;text-decoration:none;min-height:44px}
-  .btn:active{transform:translateY(1px)}
-  .btn-red{background:var(--red);color:#fff;box-shadow:var(--btn-shadow)}.btn-red:hover{background:var(--red-2)}
-  .btn-ghost{border-color:rgba(255,255,255,.45);color:#fff;background:transparent}.btn-ghost:hover{background:rgba(255,255,255,.1);border-color:#fff}
-  .btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:var(--ink-3)}
-  .btn-line{border-color:var(--ink);color:var(--ink);background:transparent}.btn-line:hover{background:var(--ink);color:#fff}
-  .btn-sm{padding:10px 16px;font-size:14px}
-
-  /* Hero */
-  .hero{position:relative;isolation:isolate;background:linear-gradient(180deg,#1d4346 0%,var(--ink) 100%);color:#fff;overflow:hidden}
-  .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,600px);align-items:start;min-height:clamp(480px,calc(100vh - 90px),720px);padding-top:clamp(40px,7vh,96px);padding-bottom:56px;pointer-events:none}
-  .hero-inner > *{pointer-events:auto}
-  /* a still from the 3D model fills the right of the hero and fades into the teal behind the text;
-     the whole picture opens the live model at the same view */
-  .hero-art{position:absolute;top:0;right:0;bottom:0;left:40%;z-index:0;margin:0}
-  .hero-art > picture:first-child,.hero-art > picture:first-child img{display:block;width:100%;height:100%}
-  .hero-art > picture:first-child img{object-fit:cover;object-position:60% 45%}
-  /* the picture itself fades out towards the text, so the hero's own colour shows through (no seam) */
-  .hero-art > picture:first-child{-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 16%,rgba(0,0,0,.8) 38%,#000 58%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 16%,rgba(0,0,0,.8) 38%,#000 58%)}
-  .hero-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(20,50,54,.8) 0%,rgba(20,50,54,0) 24%),radial-gradient(90% 70% at 80% 0%,rgba(238,190,84,.14),transparent 60%)}
-  .hero-open{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 calc(max(24px,4vw) + 132px) 40px 0;border:0;background:none;color:#fff;font:inherit;cursor:pointer}
-  .hero-open span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(13,35,38,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:14px;font-weight:800;box-shadow:0 10px 24px -8px rgba(0,0,0,.55);transition:background .2s,border-color .2s}
-  .hero-open svg{width:14px;height:14px;flex:0 0 14px}
-  .hero-open:hover span{background:var(--red);border-color:var(--red)}
-  .hero-art .sticker{position:absolute;z-index:2;right:max(24px,4vw);bottom:24px;width:116px;height:116px;border-radius:50%;transform:rotate(8deg);box-shadow:0 0 0 5px var(--paper),var(--e3);background:var(--teal);pointer-events:none}
-  .hero-note{margin-top:16px;font-size:12px;color:var(--muted-dark)}
-  /* narrower desktops: the picture starts past the text column, so the text keeps a clean teal ground */
-  @media(min-width:961px) and (max-width:1279px){.hero-art{left:52%}.hero-inner{grid-template-columns:minmax(0,500px)}}
-  /* phones on their side: side by side as on desktop, so the headline isn't pushed off a short screen */
-  @media(min-width:540px) and (max-width:960px) and (max-height:500px) and (orientation:landscape){
-    .hero .hero-art{position:absolute;top:0;right:0;bottom:0;left:55%;width:auto;aspect-ratio:auto;max-height:none}
-    .hero .hero-art > picture:first-child{-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 25%,#000 55%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 25%,#000 55%)}
-    .hero .hero-open{justify-content:flex-end;padding:0 104px 20px 0}
-    .hero .hero-art .sticker{right:16px;bottom:16px}
-    .hero .hero-inner{margin-top:0;padding-top:28px;padding-bottom:36px;grid-template-columns:minmax(0,56%)}
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#101317; --card:#181c21; --fg:#e8eaed; --muted:#9aa3ae; --line:#2a3038; --soft:#1f242a;
+      --warn:#f5b453; --warn-bg:#2a2112; --warn-line:#6b4d1c; --bar:#e19a2c;
+      color-scheme:dark;
+    }
   }
-  /* phones: a shallower picture band and a headline whose first line fits, so the buttons stay in view */
-  @media(max-width:600px){.hero h1{font-stretch:100%;font-size:clamp(2rem,8.8vw,var(--s4))}.hero .hero-art{aspect-ratio:2/1}}
-  @media(max-width:960px){
-    .hero-art{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:100%;aspect-ratio:16/10;max-height:58vh}
-    .hero-art > picture:first-child{-webkit-mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%);mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.5) 75%,transparent 100%)}
-    .hero-art::after{background:radial-gradient(90% 70% at 80% 0%,rgba(238,190,84,.12),transparent 60%)}
-    .hero-open{justify-content:flex-start;padding:0 0 40px max(16px,env(safe-area-inset-left))}
-    .hero-art .sticker{width:76px;height:76px;right:16px;bottom:36px;box-shadow:0 0 0 4px var(--paper),0 10px 20px rgba(0,0,0,.4)}
-    .hero-inner{min-height:0;margin-top:-24px;padding-top:0;padding-bottom:56px}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh;min-height:100dvh;display:grid;place-items:center;
+    background:var(--bg);color:var(--fg);
+    font:400 1rem/1.6 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    padding-block:max(32px,env(safe-area-inset-top,0px)) max(32px,env(safe-area-inset-bottom,0px));
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+    -webkit-font-smoothing:antialiased;
   }
-  .hero h1{font-size:clamp(var(--s4),5.2vw,var(--s6));line-height:1.02;font-weight:900;letter-spacing:-1.6px;margin:0 0 16px}
-  .hero h1 em{font-style:normal;color:var(--amber)}
-  @media(min-width:961px) and (max-height:760px){.hero-inner{padding-top:40px;padding-bottom:52px;min-height:0}.hero h1{font-size:clamp(var(--s4),min(5.2vw,8vh),var(--s6));margin:0 0 14px}.hero-cta{margin:22px 0 24px}}
-  .lead{font-size:1.125rem;color:#d3e0dd;max-width:560px}
-  .lead strong{color:#fff}
-  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}
-  .hero-facts{list-style:none;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:#d3e0dd}
-  .hero-facts li{display:flex;align-items:center;gap:8px}
-  .hero-facts svg{width:18px;height:18px;color:var(--amber);flex:0 0 18px}
-
-
-  /* Spec strip */
-  .strip{background:var(--red);color:#fff}
-  .strip-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-  .strip-item{padding:20px 22px;border-left:1px solid rgba(255,255,255,.22)}
-  .strip-item:first-child{border-left:0;padding-left:0}
-  .strip-item .v{font-weight:800;font-size:17px;line-height:1.3}
-  @media(max-width:860px){.strip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.strip-item{padding:16px 14px}.strip-item:nth-child(3){border-left:0;padding-left:0}.strip-item:nth-child(n+3){border-top:1px solid rgba(255,255,255,.22)}}
-
-  /* Sections */
-  section{padding:88px 0}
-  @media(max-width:600px){section{padding:64px 0}}
-  h2{font-size:clamp(var(--s3),3.6vw,var(--s4));font-weight:900;letter-spacing:-.8px;line-height:1.1;margin-bottom:16px;max-width:760px}
-  .sub{color:var(--muted);font-size:1.125rem;max-width:var(--measure)}
-  main p{max-width:var(--measure)}
-  h3{font-size:var(--s1);line-height:1.3;margin-bottom:8px}
-  h1,h2,h3,summary{text-wrap:balance}
-  h1,h2,h3,.strip-item .v{font-family:var(--display)}
-  .hero h1{font-stretch:108%;letter-spacing:-.025em}
-  h2{font-stretch:106%;font-weight:800;letter-spacing:-.02em}
-  h3{font-weight:700}
-  .sub,.lead,p{text-wrap:pretty}
-
-  .spec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-top:40px}
-  @media(max-width:960px){.spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:600px){.spec-grid{grid-template-columns:minmax(0,1fr)}}
-  .spec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:0 0 24px;overflow:hidden;box-shadow:var(--e1)}
-  .spec-media img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--steel-2);border-bottom:1px solid var(--line)}
-  .spec-media{display:block;overflow:hidden}
-  .spec-media img{transition:transform .6s ease}
-  .spec:hover .spec-media img{transform:scale(1.04)}
-  @media (prefers-reduced-motion:reduce){.spec-media img{transition:none}.spec:hover .spec-media img{transform:none}}
-  .spec h3{margin:20px 24px 8px}
-  .spec p{color:var(--muted);font-size:var(--s0);padding:0 24px}
-  .note{font-size:13px;color:var(--muted);margin-top:18px;max-width:var(--measure)}
-
-  .tour{background:#fff;border-top:1px solid var(--line)}
-  .tour-grid{display:grid;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:32px;margin-top:40px;align-items:center}
-  @media(max-width:900px){.tour-grid{grid-template-columns:minmax(0,1fr)}}
-  @media(min-width:601px) and (max-width:900px){.tour-list{grid-template-columns:minmax(0,1fr) 1fr;gap:14px 24px}}
-  .tour-poster{position:relative;display:block;width:100%;padding:0;border:0;border-radius:var(--radius);overflow:hidden;cursor:pointer;background:var(--ink);box-shadow:var(--e2);transition:box-shadow .3s,transform .3s;aspect-ratio:16/9}
-  .tour-poster img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-  .tour-poster:hover img{transform:scale(1.03)}
-  .tour-poster:hover{box-shadow:var(--e3);transform:translateY(-2px)}
-  .tour-poster .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);background:var(--red);color:#fff;font-weight:800;font-size:16px;line-height:1.25;padding:14px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left}
-  .tour-poster .play svg{width:18px;height:18px;flex:0 0 18px}
-  .tour-list{list-style:none;display:grid;gap:12px}
-  .tour-list li{display:flex;gap:12px;align-items:flex-start;font-size:var(--s0);color:var(--muted)}
-  .tour-list b{display:block;color:var(--ink);font-size:var(--s0)}
-  .tour-list i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--amber);font:700 12px var(--mono);font-style:normal}
-  .value-tour{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:32px;padding:24px 32px;border-radius:var(--radius);background:linear-gradient(120deg,var(--ink),var(--ink-3));color:var(--paper);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--e2);position:relative;overflow:hidden}
-  .value-tour::before{content:"$";position:absolute;right:210px;top:-34px;font:900 150px/1 var(--mono);color:rgba(238,190,84,.08);pointer-events:none}
-  .value-tour h3{font-size:var(--s2);margin:0 0 8px;color:#fff}
-  .value-tour p{margin:0;color:var(--muted-dark);font-size:var(--s0);max-width:var(--measure)}
-  .value-tour .btn{flex:0 0 auto;position:relative}
-  @media(max-width:760px){.value-tour{flex-direction:column;align-items:flex-start;padding:24px}.value-tour .btn{width:100%}.value-tour::before{right:12px}}
-  .uses{background:var(--sage);border-top:1px solid #b9cdbf;border-bottom:1px solid #b9cdbf}
-  .use-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:40px;border-top:1px solid #a9c2b2}
-  @media(max-width:860px){.use-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:560px){.use-grid{grid-template-columns:minmax(0,1fr)}}
-  .use{padding:24px 22px 26px 0;border-bottom:1px solid #a9c2b2}
-  .use + .use{padding-left:22px;border-left:1px solid #a9c2b2}
-  .use:nth-child(3n+1){padding-left:0;border-left:0}
-  @media(max-width:860px){.use:nth-child(3n+1){padding-left:22px;border-left:1px solid #a9c2b2}.use:nth-child(2n+1){padding-left:0;border-left:0}}
-  @media(max-width:560px){.use,.use + .use,.use:nth-child(3n+1){padding-left:0;border-left:0;padding-right:0}}
-  .use h3{margin-top:6px}
-  .use p{color:var(--muted);font-size:var(--s0)}
-
-  .why{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:#fff}
-  .why-bg{position:absolute;inset:0;z-index:-1}
-  .why-bg img{display:block;width:100%;height:100%;object-fit:cover;opacity:.5}
-  .why::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,50,54,.93) 0%,rgba(20,50,54,.7) 42%,rgba(20,50,54,.84) 100%)}
-  .why h2{color:#fff}
-  .why .sub{color:#b5cac9}
-  .why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-top:40px}
-  @media(max-width:860px){.why-grid{grid-template-columns:minmax(0,1fr)}}
-  .why-card{background:rgba(28,64,68,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:24px;box-shadow:var(--lift-dark)}
-  .why-card p{color:#b5cac9;font-size:var(--s0)}
-
-  .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-top:40px}
-  @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
-  @media(min-width:601px) and (max-width:900px){.plans .plan{display:grid;grid-template-columns:minmax(0,1fr) 1fr;column-gap:28px;align-items:start}.plans .plan h3,.plans .plan > p{grid-column:1}.plans .plan ul{grid-column:2;grid-row:1/span 3;margin:0 0 16px}.plans .plan .rate{grid-column:1/-1}}
-  .plan{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;box-shadow:var(--e1)}
-  .plan.feature{border:2px solid var(--ink);box-shadow:var(--e2)}
-  .plan h3{font-size:var(--s2);margin:8px 0}
-  .plan p{color:var(--muted);font-size:var(--s0)}
-  .plan ul{list-style:none;margin:16px 0 24px;font-size:var(--s0)}
-  .plan li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
-  .plan li::before{content:"";flex:0 0 8px;height:8px;margin-top:8px;border-radius:2px;background:var(--red)}
-  .plan .rate{margin-top:auto;padding-top:14px;border-top:1px dashed var(--steel);font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  .plan .rate span{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
-
-  .steps{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .step-list{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-top:40px;counter-reset:step}
-  @media(max-width:900px){.step-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:520px){.step-list{grid-template-columns:minmax(0,1fr)}}
-  .step-list li{counter-increment:step;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--e1)}
-  .step-list li::before{content:counter(step,decimal-leading-zero);display:block;font-family:var(--mono);font-weight:700;font-size:var(--s2);color:var(--red);line-height:1;margin-bottom:16px}
-  .step-list p{color:var(--muted);font-size:var(--s0)}
-
-  .faq-list{margin-top:34px;max-width:820px}
-  .faq-list details{border-bottom:1px solid var(--line);padding:4px 0}
-  .faq-list summary{cursor:pointer;list-style:none;font-weight:800;font-size:1.125rem;padding:16px 36px 16px 0;position:relative}
-  .faq-list summary::-webkit-details-marker{display:none}
-  .faq-list summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:24px;font-weight:400;color:var(--red);transition:transform .2s}
-  .faq-list details[open] summary::after{transform:rotate(45deg)}
-  .faq-list details p{color:var(--muted);padding:0 0 18px;font-size:16px;max-width:var(--measure)}
-
-  /* Contact */
-  .contact{background:var(--ink);color:#fff}
-  .contact h2{color:#fff}
-  .contact .sub{color:#b5cac9}
-  .contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.618fr);gap:32px;margin-top:40px;align-items:start}
-  @media(max-width:900px){.contact-grid{grid-template-columns:minmax(0,1fr)}}
-  .info{background:var(--ink-2);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:32px;min-width:0;box-shadow:var(--lift-dark)}
-  @media(max-width:600px){.info{padding:24px}}
-  /* label beside value; the value drops under its label when the row gets narrow or the text gets large */
-  .info-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08);font-size:16px}
-  .info-row .k{flex:0 0 9.6em}
-  .info-row > :last-child{flex:1 1 11em;min-width:0;overflow-wrap:anywhere;text-wrap:balance}
-  .info-head{display:flex;align-items:center;gap:14px;padding-bottom:18px}
-  .info-head img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px var(--paper)}
-  .info-head b{display:block;font-size:18px}
-  .info-head span{font-size:14px;color:var(--muted-dark)}
-  .info-row .k{font-family:var(--mono);font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted-dark)}
-  .info-row a{color:var(--amber-soft);font-weight:700;display:inline-block;padding:12px 0;margin:-12px 0}
-  .info .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-  form.inquiry{background:#fff;color:var(--ink);border-radius:var(--radius);box-shadow:var(--e3);padding:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-  @media(max-width:600px){form.inquiry{grid-template-columns:minmax(0,1fr);padding:24px}}
-  .field{display:flex;flex-direction:column;gap:6px}
-  .field.full{grid-column:1/-1}
-  .field label{font-weight:700;font-size:14px}
-  .field label small{font-weight:500;color:var(--muted)}
-  .field input,.field select,.field textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--steel-3);border:1px solid var(--field-line);border-radius:10px;padding:12px 13px;width:100%;min-width:0}
-  .field textarea{min-height:110px;resize:vertical}
-  /* iOS draws an empty date field as a short centred pill: give it the same height as the others */
-  @supports (-webkit-touch-callout:none){.field input[type=date]{-webkit-appearance:none;appearance:none;min-height:48px;display:block}.field input[type=date]::-webkit-date-and-time-value{text-align:left}}
-  .field input:focus,.field select:focus,.field textarea:focus,.field input:focus-within{outline:2px solid var(--ink);outline-offset:0;border-color:var(--ink);background:#fff;box-shadow:0 0 0 5px rgba(238,190,84,.55)}
-  .form-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between}
-  .form-foot p{font-size:13px;color:var(--muted);max-width:360px}
-  .form-msg{grid-column:1/-1;font-size:15px;border-radius:10px;padding:12px 14px;background:#fff6e5;border:1px solid #f3d395}
-  .form-msg[hidden]{display:none}
-  /* Without an email for the owner the form can't send anything, so it is left out and the
-     contact card stands alone: call / text buttons when there is a phone, else a short
-     "inquiries open soon" note with the 3D model. Without JavaScript the card says why. */
-  .contact-grid.solo,.no-js .contact-grid{grid-template-columns:minmax(0,1fr)}
-  .contact-grid.solo .info,.no-js .info{max-width:640px}
-  .no-js form.inquiry{display:none}
-  .info-soon{margin-top:6px;padding:16px 0 2px;border-top:1px solid rgba(255,255,255,.08);font-size:15px;color:#d3e0dd}
-  .info-soon b{color:#fff}
-  .info-soon .btn{margin-top:14px}
-  .nojs-note{display:none}
-  .no-js .nojs-note{display:block}
-
-  footer{background:#0d2326;color:#a9c1c0;font-size:14px;padding:38px 0 calc(46px + var(--bar,0px) + env(safe-area-inset-bottom))}
-  .foot-brand{display:flex;align-items:center;gap:12px}
-  .foot-brand img{width:52px;height:52px;border-radius:50%}
-  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
-  .foot strong{color:#fff}
-  .fine{font-size:12px;color:#8fa9a8;margin-top:18px;max-width:var(--measure)}
-  .foot a{display:inline-block;padding:12px 0;color:#d3e0dd}
-  .foot a:hover,.info-row a:hover{color:#fff;text-decoration-thickness:2px}
-  .faq-list summary:hover{color:var(--red-2)}
-
-  /* Mobile action bar */
-  .mbar{display:none}
-  /* the footer makes room for the bar (--bar), so the last lines are never under it; anchors and
-     keyboard focus stop clear of the sticky header and the bar (scroll-padding) */
-  html{scroll-padding-top:84px}
-  @media(max-width:700px){
-    :root{--bar:68px}
-    html{scroll-padding-bottom:calc(var(--bar) + 16px + env(safe-area-inset-bottom))}
-    .mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(20,50,54,.97);border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -10px 28px -10px rgba(0,0,0,.45);transition:transform .25s ease,visibility .25s}
-    .mbar .btn{flex:1 1 auto}
-    .header-cta{display:none}
-    /* one booking button on screen at a time: the bar slides away while the hero's buttons show */
-    .cta-in-view .mbar{transform:translateY(110%);visibility:hidden}
+  .notice{
+    width:100%;max-width:600px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -12px rgba(16,24,40,.18);
   }
-  .header-cta{transition:opacity .2s,visibility .2s}
-  .cta-in-view .header-cta{opacity:0;visibility:hidden}
-  @media (prefers-reduced-motion:reduce){.mbar,.header-cta,.btn,.tour-poster,.tour-poster img{transition:none!important}.tour-poster:hover img,.tour-poster:hover{transform:none}}
-  /* short landscape phones: let the header scroll away and keep the action bar slim */
-  @media(max-height:500px) and (orientation:landscape){
-    header{position:static}
-    html{scroll-padding-top:12px}
-    .mbar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
-    .mbar .btn{padding:9px 16px}
+  .bar{height:4px;background:var(--bar)}
+  .body{padding:clamp(24px,5vw,40px)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+  .eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+    font-size:.75rem;font-weight:600;letter-spacing:.04em;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);
   }
-  @media(max-width:700px) and (max-height:500px) and (orientation:landscape){:root{--bar:58px}}
-  /* side insets on phones with a notch in landscape */
-  @supports (padding:max(0px)){.wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
-    @media(max-width:600px){.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}}
-  /* without JavaScript the 3D model can't open */
-  .no-js [data-open-3d],.no-js .value-tour{display:none}
-  .no-js .tour-grid{grid-template-columns:minmax(0,1fr)}
-  @media print{
-    header,.mbar,.k3d,.hero-cta,.tour-poster,.value-tour,form.inquiry,.skip,.info .actions,[data-open-3d]{display:none!important}
-    body{background:#fff;color:#000;padding:0}
-    .hero,.why,.contact,.strip,footer,.uses,.tour,.steps{background:#fff!important;color:#000!important}
-    .hero *,.why *,.contact *,.strip *,footer *{color:#000!important}
-    /* dark cards print on white, with a hairline; the background pictures are left off */
-    .hero-art,.why-bg{display:none!important}
-    .hero-inner{min-height:0;margin:0}
-    .why-card,.info{background:#fff!important;border:1px solid #999!important;box-shadow:none!important}
-    .strip-item{border-color:#999!important}
-    section{padding:28px 0}
-    .spec,.plan,.why-card,.step-list li,.info,.faq-list details,.use{break-inside:avoid;box-shadow:none}
-    h2,h3{break-after:avoid}
-    /* every FAQ answer prints (the script also opens them before printing) */
-    .faq-list details::details-content{content-visibility:visible;display:block}
-    .faq-list summary::after{display:none}
-    .info-row a{text-decoration:none}
-    .hero-facts{margin-top:16px}
-    .foot a[href="#top"]{display:none}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .icon{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:var(--warn-bg);color:var(--warn);margin-bottom:20px}
+  h1{font-size:clamp(1.5rem,4.2vw,1.875rem);line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:0 0 12px;text-wrap:balance}
+  .lead{margin:0;color:var(--muted);text-wrap:pretty}
+  dl{margin:28px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--soft);display:grid;grid-template-columns:auto 1fr}
+  dt,dd{margin:0;padding:12px 16px;font-size:.875rem;border-top:1px solid var(--line)}
+  dt:first-of-type,dd:first-of-type{border-top:0}
+  dt{color:var(--muted);font-weight:500;padding-right:8px}
+  dd{font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .who{display:grid;gap:16px;margin-top:28px}
+  .who section{border-left:3px solid var(--line);padding-left:16px}
+  .who section.owner{border-left-color:var(--bar)}
+  h2{font-size:.9375rem;line-height:1.4;font-weight:600;margin:0 0 4px}
+  .who p{margin:0;font-size:.9375rem;color:var(--muted);text-wrap:pretty}
+  .who p strong{color:var(--fg);font-weight:600}
+  footer{
+    display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;
+    padding:14px clamp(24px,5vw,40px);border-top:1px solid var(--line);background:var(--soft);
+    font-size:.75rem;color:var(--muted);letter-spacing:.02em
   }
-  /* Windows High Contrast and other forced colours: drop the decorative "$" (it would show as a
-     big black glyph over the button) */
-  @media (forced-colors:active){.value-tour::before{display:none}}
-  /* if a logo fails to load, its alt text stays inside the badge instead of spilling out */
-  .brand-logo,.sticker,.info-head img,.foot-brand img{font-size:10px;line-height:1.1;overflow:hidden}
-  /* booking buttons: with the owner's phone or email, "Book a walkthrough"; without (class set in
-     the head), "Explore in 3D" and "Walkthrough details" */
-  .booking-off [data-book-on],html:not(.booking-off) [data-book-off]{display:none!important}
-  /* Typography pass: sizes on the scale, tracking and leading that follow the size, spacing on the
-     8 px grid, and compound words that never split at their hyphen ("wash- / up"). */
-  .nw{white-space:nowrap}
-  .hero h1{line-height:1.06;margin-bottom:clamp(16px,1.6vw,24px)}
-  /* phones: three balanced lines ("A full commercial / kitchen, ready / for your menu.") at every
-     width from 320 px up (the 600 px rule above lost to the base rule that follows it) */
-  @media(max-width:600px){.hero h1{font-size:clamp(1.75rem,calc(10vw - 3.5px),var(--s4))}}
-  h2{line-height:1.12}
-  h3{letter-spacing:-.005em}
-  .lead{line-height:1.55}
-  .lead strong{font-weight:600}
-  .hero-note,.note,.fine,.form-foot p{font-size:.8125rem;line-height:1.5}
-  .note,.fine{margin-top:16px}
-  .info-row .k,.plan .rate span{font-size:.75rem;letter-spacing:.12em}
-  .brand-sub{letter-spacing:.18em}
-  .brand-sub b{letter-spacing:.2em}
-  .strip-item .v{font-size:1.125rem}
-  .faq-list{margin-top:32px}
-  [hidden]{display:none !important}
+  footer code{font:600 .75rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--fg)}
+  @media (max-width:420px){
+    dl{grid-template-columns:1fr}
+    dt{padding-bottom:0;border-top:1px solid var(--line)}
+    dd{padding-top:2px;border-top:0}
+    dt:first-of-type{border-top:0}
+  }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top" aria-label="Short Stop Judson, back to top">
-      <picture><source srcset="logo-256.webp" type="image/webp"><img class="brand-logo" src="logo-256.png" width="46" height="46" alt=""></picture>
-      <span class="brand-sub"><b>Short Stop Judson</b>Kitchen for rent</span>
-    </a>
-    <nav class="nav-links" aria-label="Sections">
-      <a href="#kitchen">The kitchen</a>
-      <a href="#tour">3D tour</a>
-      <a href="#uses">Who it's for</a>
-      <a href="#rent">Ways to rent</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <a class="btn btn-red btn-sm header-cta" href="#contact" data-book-on>Book a walkthrough</a>
-    <button type="button" class="btn btn-red btn-sm header-cta" data-open-3d data-book-off>Explore in 3D</button>
-  </div>
-</header>
-
-<main id="main" tabindex="-1">
-  <div class="hero" id="top">
-    <figure class="hero-art">
-      <picture>
-        <source media="(min-width: 961px)" type="image/webp" srcset="renders/hero-wide-1280.webp 1280w, renders/hero-wide-1920.webp 1920w" sizes="60vw">
-        <source media="(min-width: 961px)" srcset="renders/hero-wide-1280.jpg">
-        <source type="image/webp" srcset="renders/hero-band-800.webp 800w, renders/hero-band-1200.webp 1200w" sizes="100vw">
-        <img src="renders/hero-band-800.jpg" width="1200" height="750" alt="3D model of the restaurant counter seen from the store floor: a long glass serving counter with menu screens and a red sign band that reads YOUR BRAND HERE, with the kitchen line and its hood behind it" fetchpriority="high">
-      </picture>
-      <button type="button" class="hero-open" data-open-3d="front" tabindex="-1" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>View in 3D</span></button>
-      <picture><source srcset="logo-256.webp" type="image/webp"><img class="sticker" src="logo-256.png" width="116" height="116" alt="Short Stop logo"></picture>
-    </figure>
-    <div class="wrap hero-inner">
-      <div>
-        <h1>A full commercial kitchen, <em>ready for your&nbsp;menu.</em></h1>
-        <p class="lead">Rent the <span class="nw">built-in</span> kitchen inside our gas station: <strong>an open cook line under the hood, a glass serving counter facing the store, and a back room with prep, <span class="nw">wash-up</span> and <span class="nw">walk-ins</span></strong>. It was built to run a full <span class="nw">hot-food</span> program for a busy store. The station is privately owned, and the kitchen is open to anyone with food to cook.</p>
-        <div class="hero-cta">
-          <a class="btn btn-red" href="#contact" data-book-on>Book a walkthrough</a>
-          <button type="button" class="btn btn-red" data-open-3d data-book-off>Explore in 3D</button>
-          <button type="button" class="btn btn-ghost" data-open-3d data-book-on>Explore in 3D</button>
-          <a class="btn btn-ghost" href="#contact" data-book-off>Walkthrough details</a>
-        </div>
-        <ul class="hero-facts">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>1604 &amp; Judson, San Antonio</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Hood over the cook line</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><span class="nw">Walk-in</span> cooler and freezer</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Serving counter facing the store</li>
-        </ul>
-        <p class="hero-note">3D model, not a photo. See the real kitchen and its layout at your walkthrough.</p>
+  <main class="notice" role="main" aria-labelledby="t">
+    <div class="bar" aria-hidden="true"></div>
+    <div class="body">
+      <div class="top">
+        <span class="eyebrow">Service notice</span>
+        <span class="pill">Suspended</span>
       </div>
-
-    </div>
-  </div>
-
-  <div class="strip">
-    <div class="wrap strip-grid">
-      <div class="strip-item"><div class="v">Commercial exhaust hood</div></div>
-      <div class="strip-item"><div class="v">Fryers and a flattop</div></div>
-      <div class="strip-item"><div class="v"><span class="nw">Rapid-cook</span> ovens</div></div>
-      <div class="strip-item"><div class="v"><span class="nw">Walk-in</span> cooler and freezer</div></div>
-    </div>
-  </div>
-
-  <section id="kitchen">
-    <div class="wrap">
-      <h2>Built for real volume, not a home&nbsp;stove.</h2>
-      <p class="sub">A <span class="nw">fast-casual</span> style kitchen in two parts: an open line and serving counter in the store, and a back room through a doorway behind it. Everything is built in, so there's no <span class="nw">build-out</span> to pay for before your first order.</p>
-
-      <div class="spec-grid">
-        <article class="spec">
-          <picture class="spec-media"><source type="image/webp" srcset="renders/eq-hood-480.webp 480w, renders/eq-hood-800.webp 800w" sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 960px) calc(50vw - 36px), 380px"><img src="renders/eq-hood-800.jpg" width="800" height="500" alt="3D model of the exhaust hood over the cook line" loading="lazy" decoding="async"></picture>
-          <h3>Ventilation and fire&nbsp;safety</h3>
-          <p>A commercial exhaust hood with grease baffle filters over the cook line, with a <span class="nw">fire-suppression</span> system.</p>
-        </article>
-        <article class="spec">
-          <picture class="spec-media"><source type="image/webp" srcset="renders/eq-line-480.webp 480w, renders/eq-line-800.webp 800w" sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 960px) calc(50vw - 36px), 380px"><img src="renders/eq-line-800.jpg" width="800" height="500" alt="3D model of the cook line: flattop, burners and two fryers under the hood" loading="lazy" decoding="async"></picture>
-          <h3>Fryers and&nbsp;flattop</h3>
-          <p>Commercial fryers and a flattop griddle for breakfast, tacos, burgers, wings and anything fried.</p>
-        </article>
-        <article class="spec">
-          <picture class="spec-media"><source type="image/webp" srcset="renders/eq-ovens-480.webp 480w, renders/eq-ovens-800.webp 800w" sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 960px) calc(50vw - 36px), 380px"><img src="renders/eq-ovens-800.jpg" width="800" height="500" alt="3D model of the two rapid-cook ovens on their stand in the back room" loading="lazy" decoding="async"></picture>
-          <h3><span class="nw">Rapid-cook</span>&nbsp;ovens</h3>
-          <p><span class="nw">High-speed</span> ovens for pizza, sandwiches and baked items in minutes, plus microwaves for quick reheats.</p>
-        </article>
-        <article class="spec">
-          <picture class="spec-media"><source type="image/webp" srcset="renders/eq-walkin-480.webp 480w, renders/eq-walkin-800.webp 800w" sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 960px) calc(50vw - 36px), 380px"><img src="renders/eq-walkin-800.jpg" width="800" height="500" alt="3D model of the walk-in cooler in the back room, with its strip curtain" loading="lazy" decoding="async"></picture>
-          <h3><span class="nw">Walk-in</span> cooler and&nbsp;freezer</h3>
-          <p><span class="nw">Walk-in</span> cold storage in the back of house, so you can buy in bulk, prep ahead and hold product.</p>
-        </article>
-        <article class="spec">
-          <picture class="spec-media"><source type="image/webp" srcset="renders/eq-washup-480.webp 480w, renders/eq-washup-800.webp 800w" sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 960px) calc(50vw - 36px), 380px"><img src="renders/eq-washup-800.jpg" width="800" height="500" alt="3D model of the 3-compartment sink and wash-up area in the back room" loading="lazy" decoding="async"></picture>
-          <h3>Prep and&nbsp;wash-up</h3>
-          <p>Stainless prep space, hand sinks and a <span class="nw">wash-up</span> sink for pots, pans and sheet trays.</p>
-        </article>
-        <article class="spec">
-          <picture class="spec-media"><source type="image/webp" srcset="renders/eq-counter-480.webp 480w, renders/eq-counter-800.webp 800w" sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 960px) calc(50vw - 36px), 380px"><img src="renders/eq-counter-800.jpg" width="800" height="500" alt="3D model of the glass serving counter, with the ORDER HERE sign and menu screens above it" loading="lazy" decoding="async"></picture>
-          <h3>Serving counter and menu&nbsp;screens</h3>
-          <p>A <span class="nw">glass-front</span> heated counter faces the sales floor, with menu screens, ORDER HERE and <span class="nw">PICK-UP</span> HERE signs, and a sign band for your brand.</p>
-        </article>
+      <div class="icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
       </div>
-      <p class="note">Pictures are views of the 3D model, not photos. Exact pieces, sizes and condition are confirmed with you at the walkthrough.</p>
-    </div>
-  </section>
+      <h1 id="t">This website has been temporarily disabled</h1>
+      <p class="lead">The subscription for this website has expired, so the site has been taken offline. All of its content is saved and will be restored as soon as the subscription is renewed.</p>
 
-  <section id="tour" class="tour">
-    <div class="wrap">
-      <h2>Walk the kitchen before you&nbsp;visit.</h2>
-      <p class="sub">Walk the whole store: stand at the counter like a customer, step behind the line, go through the doorway to the back room and <span class="nw">walk-ins</span>, then out across the sales floor. Every piece of equipment is labelled, with what it does and its size.</p>
-      <div class="tour-grid">
-        <button type="button" class="tour-poster" data-open-3d aria-label="Open the 3D kitchen">
-          <img src="kitchen-3d-poster.jpg" width="1600" height="900" alt="3D model of the whole store seen from above: the restaurant counter and kitchen, the back room, checkout, coffee bar, aisles, cold vault and beer cave" loading="lazy">
-          <span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Open the 3D kitchen</span>
-        </button>
-        <ol class="tour-list">
-          <li><i>01</i><span><b>Restaurant counter</b>Glass serving counter, menu screens, order and <span class="nw">pick-up</span> signs.</span></li>
-          <li><i>02</i><span><b>Kitchen line</b>Flattop, burners and fryers under the hood.</span></li>
-          <li><i>03</i><span><b>Back room</b>Prep, dough station, ovens, <span class="nw">3-compartment</span> sink and <span class="nw">walk-ins</span>.</span></li>
-          <li><i>04</i><span><b>The store</b>Checkout, coffee bar, food islands, cold vault and beer cave.</span></li>
-          <li><i>05</i><span><b>Seating and restrooms</b>Window seating and customer restrooms.</span></li>
-        </ol>
-      </div>
-      <div class="value-tour">
-        <div>
-          <h3>See what it would cost to&nbsp;build.</h3>
-          <p>Take the value tour: the camera walks the kitchen piece by piece and tallies what each one costs bought new, from the hood and <span class="nw">walk-ins</span> to the shelving. The equipment alone tops $100,000. Here it's already in place.</p>
-        </div>
-        <button type="button" class="btn btn-red" data-open-3d="tour"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Start the value tour</button>
-      </div>
-      <p class="note">The 3D model is laid out the way the owner describes the store (kitchen and checkout on the left, cooler doors on the right, beer cave in the <span class="nw">front-right</span> corner) at the building's real size, about 4,600 sq ft, and the kitchen line follows a photo of the real one. Exact positions are confirmed at your walkthrough. <span class="nw">Value-tour</span> prices are typical new prices from public dealer listings and installer cost guides, shown as estimates.</p>
-    </div>
-  </section>
+      <dl>
+        <dt>Website</dt><dd>shortstop35.store/shortstop-judson</dd>
+        <dt>Status</dt><dd>Suspended: subscription expired</dd>
+        <dt>Effective</dt><dd>November 28, 2026</dd>
+      </dl>
 
-  <section id="uses" class="uses">
-    <div class="wrap">
-      <h2>One kitchen, a lot of ways to use&nbsp;it.</h2>
-      <p class="sub">If you cook for customers and need commercial equipment, this kitchen can work for you.</p>
-      <div class="use-grid">
-        <div class="use"><h3>Caterers</h3><p>Cook large orders for events, with the space and cold storage to prep the day before.</p></div>
-        <div class="use"><h3>Food trucks and&nbsp;trailers</h3><p>A base to prep, store and restock between services.</p></div>
-        <div class="use"><h3><span class="nw">Delivery-only</span>&nbsp;brands</h3><p>Run an online menu on the delivery apps without opening a dining room.</p></div>
-        <div class="use"><h3>Bakers and meal&nbsp;prep</h3><p><span class="nw">Batch-cook</span> and package for weekly customers and farmers markets.</p></div>
-        <div class="use"><h3>Home cooks and&nbsp;pop-ups</h3><p>Move out of the home kitchen and onto commercial equipment.</p></div>
-        <div class="use"><h3>New restaurant&nbsp;concepts</h3><p>Try a menu and build a following before you sign a restaurant lease.</p></div>
+      <div class="who">
+        <section class="owner">
+          <h2>Website owner</h2>
+          <p><strong>Please renew your subscription to re-enable this website.</strong> Service resumes once the renewal is processed. For renewal or billing questions, contact your website provider.</p>
+        </section>
+        <section>
+          <h2>Visitors</h2>
+          <p>This page is temporarily unavailable. Please check back later.</p>
+        </section>
       </div>
     </div>
-  </section>
-
-  <section class="why">
-    <picture class="why-bg"><source type="image/webp" srcset="renders/store-floor-1600.webp"><img src="renders/store-floor-1600.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async"></picture>
-    <div class="wrap">
-      <h2>A kitchen with customers already walking&nbsp;in.</h2>
-      <p class="sub">Most rental kitchens sit in an industrial park. This one is inside a gas station that's open and busy.</p>
-      <div class="why-grid">
-        <div class="why-card"><h3>People stop here every&nbsp;day</h3><p>Drivers come in for fuel, drinks and snacks, and the serving counter is right there in the store. Ask the owner about selling to them.</p></div>
-        <div class="why-card"><h3>No <span class="nw">build-out</span> to pay&nbsp;for</h3><p>A hood system, <span class="nw">walk-ins</span> and a cook line cost a lot to buy and install. Here they're already in place.</p></div>
-        <div class="why-card"><h3>Easy in and&nbsp;out</h3><p>A gas station lot makes it simple to load supplies and hand off pickup and delivery orders.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="rent">
-    <div class="wrap">
-      <h2>Pick the schedule that fits your&nbsp;business.</h2>
-      <p class="sub">Terms and rates are set directly with the owner. Tell us what you have in mind and we'll work it out.</p>
-      <div class="plans">
-        <article class="plan">
-          <h3>By the&nbsp;shift</h3>
-          <p>Book blocks of time when you need the kitchen.</p>
-          <ul><li>Good for caterers and food trucks</li><li>Cook on the days you have orders</li></ul>
-          <div class="rate"><span>Rate</span><b data-rate="shift">Ask the owner</b></div>
-        </article>
-        <article class="plan feature">
-          <h3>Monthly</h3>
-          <p>Reserved hours every week for a regular operation.</p>
-          <ul><li>Same days and hours each week</li><li>Good for delivery brands and meal prep</li></ul>
-          <div class="rate"><span>Rate</span><b data-rate="monthly">Ask the owner</b></div>
-        </article>
-        <article class="plan">
-          <h3><span class="nw">Long-term</span>&nbsp;lease</h3>
-          <p>Make it your <span class="nw">full-time</span> kitchen.</p>
-          <ul><li>Ask about exclusive use</li><li>Ask about selling in the store</li></ul>
-          <div class="rate"><span>Rate</span><b data-rate="lease">Ask the owner</b></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="steps">
-    <div class="wrap">
-      <h2>From first message to first&nbsp;order.</h2>
-      <ol class="step-list">
-        <li><h3>Send an&nbsp;inquiry</h3><p>Tell us what you cook and when you need the kitchen.</p></li>
-        <li><h3>Walk through&nbsp;it</h3><p>See the equipment, the cold storage and the space in person.</p></li>
-        <li><h3>Agree on&nbsp;terms</h3><p>Schedule, rate, deposit and insurance, set with the owner.</p></li>
-        <li><h3>Start&nbsp;cooking</h3><p>Stock the <span class="nw">walk-in</span>, fire up the line and take your first orders.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="wrap">
-      <h2>Before you&nbsp;call.</h2>
-      <div class="faq-list">
-        <details>
-          <summary>Who do I rent&nbsp;from?</summary>
-          <p>The owner. The gas station and its kitchen are privately owned, and you agree on the schedule, rate and terms directly with them.</p>
-        </details>
-        <details>
-          <summary>Is the equipment&nbsp;included?</summary>
-          <p>Yes. You rent the kitchen with its installed equipment. Ask at your walkthrough which smallwares (pans, utensils, containers) come with it, and bring anything else your menu needs.</p>
-        </details>
-        <details>
-          <summary>What do I need to rent&nbsp;it?</summary>
-          <p>Plan on your own food business permit from the local health authority and liability insurance. Ask the owner what this location needs from you before you sign.</p>
-        </details>
-        <details>
-          <summary>Can I see it&nbsp;first?</summary>
-          <p>Yes. Every rental starts with a walkthrough, so you can check the equipment and the space before you commit.</p>
-        </details>
-        <details>
-          <summary>Can I sell my food in the&nbsp;store?</summary>
-          <p>That's up to the owner. Bring it up at your walkthrough, especially if you're interested in a <span class="nw">long-term</span> lease.</p>
-        </details>
-        <details>
-          <summary>Where is&nbsp;it?</summary>
-          <p><span data-address>Inside the Short Stop Judson gas station. The address is shared when you book a walkthrough.</span></p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact" class="contact">
-    <div class="wrap">
-      <h2>Come see the&nbsp;kitchen.</h2>
-      <p class="sub" id="contact-sub">Walkthroughs are set up directly with the owner.</p>
-      <div class="contact-grid" id="contact-grid">
-        <div class="info">
-          <div class="info-head"><picture><source srcset="logo-256.webp" type="image/webp"><img src="logo-256.png" width="64" height="64" alt="Short Stop logo" loading="lazy"></picture><div><b>Short Stop Judson</b><span>Full commercial kitchen for rent</span></div></div>
-          <div class="info-row"><span class="k">Location</span><span data-address>Inside the Short Stop Judson gas station. Address shared when you book a walkthrough.</span></div>
-          <div class="info-row" data-needs="phone" hidden><span class="k">Call or text</span><span><a data-phone-link href="#">Phone</a></span></div>
-          <div class="info-row" data-needs="email" hidden><span class="k">Email</span><span><a data-email-link href="#">Email</a></span></div>
-          <div class="info-row"><span class="k">Rates</span><span data-rate="summary">Set with the owner</span></div>
-          <div class="actions">
-            <a class="btn btn-red btn-sm" data-needs="phone" data-phone-link href="#" hidden>Call the owner</a>
-            <a class="btn btn-ghost btn-sm" data-needs="phone" data-sms-link href="#" hidden>Send a text</a>
-            <a class="btn btn-ghost btn-sm" data-needs="address" data-map-link href="#" target="_blank" rel="noopener" hidden>Open in maps</a>
-          </div>
-          <div class="info-soon" id="info-soon" hidden><p><b>Online inquiries open soon.</b> Until the owner's phone and email are listed here, you can look around the whole kitchen in 3D.</p><button type="button" class="btn btn-red btn-sm" data-open-3d>Explore in 3D</button></div>
-          <p class="info-soon nojs-note">The owner's contact details need JavaScript to show. Turn it on and reload the page to see them.</p>
-        </div>
-
-        <form class="inquiry" id="inquiry" novalidate>
-          <div class="field">
-            <label for="f-name">Your name</label>
-            <input id="f-name" name="name" autocomplete="name" required>
-          </div>
-          <div class="field">
-            <label for="f-biz">Business <small>(if you have one)</small></label>
-            <input id="f-biz" name="business" autocomplete="organization">
-          </div>
-          <div class="field">
-            <label for="f-phone">Phone</label>
-            <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel">
-          </div>
-          <div class="field">
-            <label for="f-email">Email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email">
-          </div>
-          <div class="field">
-            <label for="f-use">How would you use it?</label>
-            <select id="f-use" name="use">
-              <option>A few shifts a week</option>
-              <option>Regular weekly hours (monthly)</option>
-              <option><span class="nw">Long-term</span> lease</option>
-              <option>Not sure yet</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-start">When do you want to start?</label>
-            <input id="f-start" name="start" type="date">
-          </div>
-          <div class="field full">
-            <label for="f-msg">What will you cook? <small>(menu, volume, days and hours)</small></label>
-            <textarea id="f-msg" name="message"></textarea>
-          </div>
-          <p class="form-msg" id="form-msg" role="status" hidden></p>
-          <div class="form-foot">
-            <p id="form-note">Leave a phone number or an email so the owner can reach you. Sending opens your email app with your details filled in.</p>
-            <button class="btn btn-dark" type="submit">Send inquiry</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <div class="foot-brand"><picture><source srcset="logo-256.webp" type="image/webp"><img src="logo-256.png" width="52" height="52" alt="Short Stop logo" loading="lazy"></picture><div><strong>Short Stop Judson</strong><br>Full commercial kitchen for rent</div></div>
-      <div><a href="#top">Back to top ↑</a></div>
-    </div>
-    <p class="fine">Pictures on this page are views of a 3D model, not photos; equipment is confirmed at the walkthrough. ©&nbsp;<span id="year">2026</span> Short Stop Judson.</p>
-  </div>
-</footer>
-
-<div class="k3d" id="k3d" hidden></div>
-
-<nav class="mbar" aria-label="Quick actions">
-  <a class="btn btn-red" href="#contact" data-book-on>Book a walkthrough</a>
-  <button type="button" class="btn btn-red" data-open-3d data-book-off>Explore in 3D</button>
-  <a class="btn btn-ghost" data-needs="phone" data-phone-link href="#" hidden>Call</a>
-</nav>
-
-<script>
-
-(function () {
-  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
-  const digits = (s) => (s || "").replace(/[^\d+]/g, "");
-  const has = { phone: !!LISTING.phone, email: !!LISTING.email, address: !!LISTING.address };
-
-  $$("[data-needs]").forEach((el) => { el.hidden = !has[el.dataset.needs]; });
-
-  if (has.phone) {
-    $$("[data-phone-link]").forEach((a) => {
-      a.href = "tel:" + digits(LISTING.phone);
-      if (a.textContent === "Phone") a.textContent = LISTING.phone;
-    });
-    $$("[data-sms-link]").forEach((a) => { a.href = "sms:" + digits(LISTING.phone); });
-  }
-  if (has.email) {
-    $$("[data-email-link]").forEach((a) => { a.href = "mailto:" + LISTING.email; a.textContent = LISTING.email; });
-  }
-  if (has.address) {
-    $$("[data-address]").forEach((el) => { el.textContent = LISTING.address; });
-    $$("[data-map-link]").forEach((a) => {
-      a.href = "https://www.openstreetmap.org/search?query=" + encodeURIComponent(LISTING.address);
-    });
-  }
-  $$("[data-rate]").forEach((el) => {
-    const v = LISTING.rates && LISTING.rates[el.dataset.rate];
-    if (v) el.textContent = v;
-  });
-
-  // 3D kitchen: loaded only when someone opens it (or the link ends in #3d / #3d-<view>)
-  const k3dHost = document.getElementById("k3d");
-  const open3d = (view, opener) => {
-    k3dHost.hidden = false;
-    import("./kitchen3d.js").then((m) => m.open(k3dHost, { view, opener })).catch((e) => {
-      console.error(e);
-      k3dHost.innerHTML = '<p style="padding:24px;color:#f5f3e6">The 3D kitchen could not load. Please try again later.</p>';
-    });
-  };
-  document.querySelectorAll("[data-open-3d]").forEach((b) => b.addEventListener("click", () => {
-    // (read the attribute itself: the browser files data-open-3d under dataset["open-3d"], not open3d)
-    const view = b.getAttribute("data-open-3d") || "overview";
-    history.replaceState(null, "", view === "overview" ? "#3d" : "#3d-" + view);
-    open3d(view, b);
-  }));
-  const hashView = /^#3d(?:-(\w+))?$/.exec(location.hash);
-  if (hashView) open3d(hashView[1] || "overview", null);
-
-
-  // Keyboard focus never hides behind the phone action bar (some browsers ignore scroll-padding
-  // when focus moves).
-  const mbar = document.querySelector(".mbar");
-  document.addEventListener("focusin", (e) => requestAnimationFrame(() => {
-    if (!mbar || mbar.contains(e.target) || getComputedStyle(mbar).display === "none" || getComputedStyle(mbar).visibility === "hidden") return;
-    const r = e.target.getBoundingClientRect(), top = mbar.getBoundingClientRect().top;
-    if (r.bottom > top - 8 && r.top < innerHeight) scrollBy(0, r.bottom - top + 16);
-  }));
-
-  // Print every FAQ answer: open the closed ones for printing, then close them again.
-  let printOpened = [];
-  addEventListener("beforeprint", () => { printOpened = $$(".faq-list details:not([open])"); printOpened.forEach((d) => { d.open = true; }); });
-  addEventListener("afterprint", () => { printOpened.forEach((d) => { d.open = false; }); printOpened = []; });
-
-  const year = document.getElementById("year");
-  if (year) year.textContent = new Date().getFullYear();
-
-  const form = document.getElementById("inquiry");
-  const msg = document.getElementById("form-msg");
-  // Only offer what works with the details filled in above:
-  // - email: the inquiry form (it opens the visitor's email app addressed to the owner);
-  // - phone only: no form, the card's Call and Text buttons;
-  // - neither: no form, a note that inquiries open soon, and "Book a walkthrough" buttons
-  //   become "Explore in 3D" / "Walkthrough details", since nothing can be booked yet.
-  const sub = document.getElementById("contact-sub");
-  if (has.email) {
-    sub.textContent = "Send a few details and the owner will get back to you to set up a time.";
-  } else {
-    form.hidden = true;
-    document.getElementById("contact-grid").classList.add("solo");
-    if (has.phone) {
-      sub.textContent = "Call or text the owner to set up a time.";
-    } else {
-      sub.textContent = "Walkthroughs are set up directly with the owner. Contact details are on their way.";
-      document.getElementById("info-soon").hidden = false;
-    }
-  }
-
-  // Booking buttons: the phone action bar and the header button step aside while the hero's own
-  // buttons are on screen, so there is one obvious next step at a time.
-  const heroCta = document.querySelector(".hero-cta");
-  if (heroCta && "IntersectionObserver" in window) {
-    new IntersectionObserver(([e]) => { document.documentElement.classList.toggle("cta-in-view", e.isIntersecting); }).observe(heroCta);
-  }
-
-  const say = (text) => { msg.textContent = text; msg.hidden = false; };
-  // a field with a problem is marked invalid and points at the message, so screen readers read both
-  const flag = (field, text) => {
-    say(text);
-    form.querySelectorAll("[aria-invalid]").forEach((el) => { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); });
-    field.setAttribute("aria-invalid", "true"); field.setAttribute("aria-describedby", "form-msg"); field.focus();
-  };
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const d = Object.fromEntries(new FormData(form).entries());
-    if (!d.name.trim()) { flag(form.name, "Please add your name."); return; }
-    if (!d.phone.trim() && !d.email.trim()) { flag(form.phone, "Please leave a phone number or an email so the owner can reach you."); return; }
-    if (d.email.trim() && !form.email.checkValidity()) { flag(form.email, "That email address doesn't look right."); return; }
-    form.querySelectorAll("[aria-invalid]").forEach((el) => { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); });
-
-    const body = [
-      "Hi, I'd like to set up a walkthrough of the kitchen at Short Stop Judson.",
-      "",
-      "Name: " + d.name,
-      d.business ? "Business: " + d.business : "",
-      d.phone ? "Phone: " + d.phone : "",
-      d.email ? "Email: " + d.email : "",
-      "Use: " + d.use,
-      d.start ? "Start: " + d.start : "",
-      "",
-      d.message || ""
-    ].filter((line, i, all) => line !== "" || (all[i - 1] !== "" && i > 0)).join("\n");
-
-    if (has.email) {
-      const subject = "Kitchen rental inquiry: " + d.name;
-      window.location.href = "mailto:" + LISTING.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      say("Your email app should open with the message ready to send. If it doesn't, email " + LISTING.email + (has.phone ? " or call " + LISTING.phone : "") + ".");
-    } else if (has.phone) {
-      say("Please call or text the owner at " + LISTING.phone + " to set up your walkthrough.");
-    } else {
-      say("Online inquiries open soon. Please check back shortly.");
-    }
-  });
-})();
-</script>
+    <footer>
+      <span>Error <code>402</code> · Payment required</span>
+      <span>Subscription renewal required</span>
+    </footer>
+  </main>
 </body>
 </html>
