@@ -445,35 +445,37 @@
 { "imports": {
   "three": "./vendor/three.module.js",
   "three/addons/": "./vendor/jsm/",
-  "./scripts/block-wall.js": "./scripts/block-wall.js?v=344cc3383c",
-  "./scripts/car-wash.js": "./scripts/car-wash.js?v=344cc3383c",
-  "./scripts/cinematic.js": "./scripts/cinematic.js?v=344cc3383c",
-  "./scripts/interior-blockout.js": "./scripts/interior-blockout.js?v=344cc3383c",
-  "./scripts/interior-layout.js": "./scripts/interior-layout.js?v=344cc3383c",
-  "./scripts/interior.js": "./scripts/interior.js?v=344cc3383c",
-  "./scripts/lawn.js": "./scripts/lawn.js?v=344cc3383c",
-  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=344cc3383c",
-  "./scripts/north-yard.js": "./scripts/north-yard.js?v=344cc3383c",
-  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=344cc3383c",
-  "./scripts/parked-cars.js": "./scripts/parked-cars.js?v=344cc3383c",
-  "./scripts/pavement.js": "./scripts/pavement.js?v=344cc3383c",
-  "./scripts/post-blur.js": "./scripts/post-blur.js?v=344cc3383c",
-  "./scripts/reference-close.js": "./scripts/reference-close.js?v=344cc3383c",
-  "./scripts/reference-design.js": "./scripts/reference-design.js?v=344cc3383c",
-  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=344cc3383c",
-  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=344cc3383c",
-  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=344cc3383c",
-  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=344cc3383c",
-  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=344cc3383c",
-  "./scripts/station-details.js": "./scripts/station-details.js?v=344cc3383c",
-  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=344cc3383c",
-  "./scripts/store-fire.js": "./scripts/store-fire.js?v=344cc3383c",
-  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=344cc3383c",
-  "./scripts/storefront.js": "./scripts/storefront.js?v=344cc3383c",
-  "./scripts/sun-position.js": "./scripts/sun-position.js?v=344cc3383c",
-  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=344cc3383c",
-  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=344cc3383c",
-  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=344cc3383c"
+  "./scripts/block-wall.js": "./scripts/block-wall.js?v=af043bda7a",
+  "./scripts/car-wash.js": "./scripts/car-wash.js?v=af043bda7a",
+  "./scripts/cinematic.js": "./scripts/cinematic.js?v=af043bda7a",
+  "./scripts/fire-damage.js": "./scripts/fire-damage.js?v=af043bda7a",
+  "./scripts/fire-glsl.js": "./scripts/fire-glsl.js?v=af043bda7a",
+  "./scripts/interior-blockout.js": "./scripts/interior-blockout.js?v=af043bda7a",
+  "./scripts/interior-layout.js": "./scripts/interior-layout.js?v=af043bda7a",
+  "./scripts/interior.js": "./scripts/interior.js?v=af043bda7a",
+  "./scripts/lawn.js": "./scripts/lawn.js?v=af043bda7a",
+  "./scripts/live-conditions.js": "./scripts/live-conditions.js?v=af043bda7a",
+  "./scripts/north-yard.js": "./scripts/north-yard.js?v=af043bda7a",
+  "./scripts/osm-roads.js": "./scripts/osm-roads.js?v=af043bda7a",
+  "./scripts/parked-cars.js": "./scripts/parked-cars.js?v=af043bda7a",
+  "./scripts/pavement.js": "./scripts/pavement.js?v=af043bda7a",
+  "./scripts/post-blur.js": "./scripts/post-blur.js?v=af043bda7a",
+  "./scripts/reference-close.js": "./scripts/reference-close.js?v=af043bda7a",
+  "./scripts/reference-design.js": "./scripts/reference-design.js?v=af043bda7a",
+  "./scripts/reference-plan.js": "./scripts/reference-plan.js?v=af043bda7a",
+  "./scripts/road-clearance.js": "./scripts/road-clearance.js?v=af043bda7a",
+  "./scripts/sidewalk-levels.js": "./scripts/sidewalk-levels.js?v=af043bda7a",
+  "./scripts/site-circulation.js": "./scripts/site-circulation.js?v=af043bda7a",
+  "./scripts/site-fixes.js": "./scripts/site-fixes.js?v=af043bda7a",
+  "./scripts/station-details.js": "./scripts/station-details.js?v=af043bda7a",
+  "./scripts/station-geometry.js": "./scripts/station-geometry.js?v=af043bda7a",
+  "./scripts/store-fire.js": "./scripts/store-fire.js?v=af043bda7a",
+  "./scripts/store-side-landscape.js": "./scripts/store-side-landscape.js?v=af043bda7a",
+  "./scripts/storefront.js": "./scripts/storefront.js?v=af043bda7a",
+  "./scripts/sun-position.js": "./scripts/sun-position.js?v=af043bda7a",
+  "./scripts/surface-plan.js": "./scripts/surface-plan.js?v=af043bda7a",
+  "./scripts/traffic-engine.js": "./scripts/traffic-engine.js?v=af043bda7a",
+  "./scripts/traffic-lanes.js": "./scripts/traffic-lanes.js?v=af043bda7a"
 } }
 </script>
 
@@ -1669,7 +1671,7 @@ function tick() {
   sideLandscape.update(windTime,lightingPhase==='night');
   // LED signs and screens animate; with reduced motion they hold one frame.
   if (storefrontFX) storefrontFX.animate(reduceFlagMotion ? 0 : performance.now() / 1000);
-  if (storeFire) storeFire.update(dt, { wind: fireWind(), day: Math.min(1, sun.intensity / 2.3), px: renderer.domElement.height });
+  if (storeFire) storeFire.update(dt, { wind: fireWind(), day: Math.min(1, sun.intensity / 2.3), px: renderer.domElement.height, camera });
   updateWeatherEffects(dt);
   if (fly) {
     fly.t += dt / fly.dur;
@@ -2316,14 +2318,20 @@ try {
     const r = removeParkedCars(root, { frame: storefrontFrame().multiply(root.matrixWorld.clone().invert()), THREE });
     console.info(`Front stalls cleared: ${r.instances} car parts and ${r.triangles} model triangles removed.`);
   } catch (err) { console.warn('Could not clear the front stalls', err); }
-  // ?fire=1: the whole store on fire; ?fire=spread: it starts mid-floor and spreads.
+  // ?fire=1: the whole store on fire (joins fully involved); ?fire=spread: from
+  // ignition; ?fire=ruins: the smouldering shell; ?fire=<seconds since ignition>.
   // A visual-effects simulation, loaded only when asked for (scripts/store-fire.js).
   if (params.has('fire')) try {
-    const { buildStoreFire } = await import('./scripts/store-fire.js');
-    storeFire = buildStoreFire({ mobile: mobileRendering, spread: params.get('fire') === 'spread', reducedMotion: reduceFlagMotion });
+    const { buildStoreFire, START } = await import('./scripts/store-fire.js');
+    const f = params.get('fire'), start = f === 'spread' ? START.spread : f === 'ruins' ? START.ruins : Number.isFinite(parseFloat(f)) && f !== '1' ? parseFloat(f) : START.full;
+    storeFire = buildStoreFire({ mobile: mobileRendering, start, reducedMotion: reduceFlagMotion });
     root.add(storeFire.group);
-    storeFire.cutPower([root.getObjectByName('Store-interior')], [root.getObjectByName('FoodMart-storefront')]);
-    console.info(`Store fire: ${storeFire.stats}.`);
+    root.updateMatrixWorld(true);
+    const at = storeFire.attach({ root, interior: root.getObjectByName('Store-interior'), storefrontGroup: root.getObjectByName('FoodMart-storefront'),
+      cut: cutTriangles, frame: storefrontFrame().multiply(root.matrixWorld.clone().invert()) });
+    storeFire.setTime(start);
+    console.info(`Store fire: ${storeFire.stats()}; roof deck rebuilt (${at.roofTriangles} model triangles cut).`);
+    if (params.has('debug')) window.__fireAt = t => storeFire.setTime(t); // jump to a moment, for screenshots
   } catch (err) { console.warn('Could not start the store fire', err); }
   // Texaco roundels on the blank top cabinets of both price pylons.
   try { console.info(`Pylon emblems added: ${addPylonEmblems(root, { ctex, glowMat }).length}`); }

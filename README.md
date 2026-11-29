@@ -126,30 +126,77 @@ grass areas, not surveyed.
 
 ## Store on fire (visual effect) — 2026-11-29
 
-`?fire=1` shows the whole store fully involved in fire; `?fire=spread` starts
-it in the centre aisle and lets it spread through the building over about
-30 s. Both combine with the other parameters (`?fire=1&view=store&time=night`).
-The page loads `scripts/store-fire.js` only when the URL asks for it; visitors
-to the normal page never see or download it.
+A visual-effects simulation of the whole store burning, loaded only when the
+URL asks for it; visitors to the normal page never see or download it.
 
-- Inside: flames across the floor and on every fixture of the measured layout
-  (`scripts/interior-layout.js`), licking along the ceiling inside a dark
-  hot-smoke layer with flames rolling through it.
-- Outside: flames venting from every window bay and the doors over the
-  fascia, flames across the roof, and a smoke plume and embers that drift with
-  the live wind (National Weather Service, as for the rain and the flag).
-- Flickering firelight inside and out (five point lights, two on phones; no
-  shadows). At flashover the power fails: the interior's self-lit shelves, the
-  LED window signs, the screen and the roof floods go dark, and the fixtures
-  char.
-- Flames are camera-facing instanced quads with a procedural flame shader (no
-  textures) in a handful of draw calls; they fade near the camera so the
-  inside views stay readable, and the outdoor flame cores write depth so the
-  property blur keeps them sharp against the sky.
+| URL | What it shows |
+|---|---|
+| `?fire=spread` | from ignition in the centre aisle (0 s) |
+| `?fire=1` | joins fully involved (40 s), before the roof goes |
+| `?fire=ruins` | the smouldering, blackened shell (300 s) |
+| `?fire=<seconds>` | any moment of the timeline |
 
-It is an effect, not a fire-behaviour model: spread speed, flame heights and
-timings are chosen to look right, and the roof height (4.55 m in the store
-frame) is estimated. Test: `node --experimental-default-type=module tests/store-fire.mjs`.
+Combine with the other parameters, e.g. `?fire=1&view=store&time=night`.
+
+**Timeline** (seconds since ignition; `scripts/fire-damage.js`). Every effect
+is a pure function of this time, so any moment can be shown directly.
+
+| s | Event |
+|---|---|
+| 0-20 | fire spreads out from the centre aisle; dark smoke layer under the ceiling |
+| 14 | flashover: the room ignites, the power fails (shelves, LED window signs, screen and roof floods go dark) |
+| 16-22 | the storefront bays burst one after another: glass falls onto the walk and the floor, a fireball rolls out of each opening, sparks; smoke pours out and flames vent over the fascia, which blackens with soot |
+| 19-50 | the 2 x 4 ceiling grid drops tile by tile onto the floor and the fixtures, exposing the steel bar joists and the glowing deck |
+| 54 | the roof over the front of the sales floor caves in: panels tip and fall into the store, dust and a burst of sparks, a column of flame and smoke through the hole; the deck around it sags and chars |
+| 60+ | burning pieces of the fascia drop onto the walk |
+| 66-71 | the FoodMart sign tips out, hangs, and falls onto the walk |
+| 190-280 | the fire burns down to a smoulder: low flames, glowing ember beds, paler smoke |
+
+**How it is drawn** (`scripts/store-fire.js`): flames are camera-facing
+instanced quads with a procedural flame shader (domain-warped tongues that
+break into flamelets at the tips; no textures), across the floor and on every
+fixture (each standing on whatever is really below it), venting from each bay
+as its glass fails, and across the roof. A hot-smoke layer with rolling flames
+fills the ceiling. Smoke puffs are lit from below by the fire and shade
+themselves; smoke and embers drift with the live wind (National Weather
+Service, as for the rain and the flag). Five flickering point lights (two on
+phones) and, on desktop, a shadow-casting light inside the storefront that
+throws the mullions' and posts' shadows across the lot; they flare when
+something fails. Flames fade near the camera so the inside views stay
+readable, and the outdoor flame cores write depth so the property blur keeps
+them sharp against the sky.
+
+**What it changes in the model while it runs**: the model's roof deck (one
+flat sheet at 4.48 m in the store frame, probed from the .glb) is cut out and
+rebuilt as 1.6 m panels so part of it can fall in; the hole is placed over the
+front of the sales floor, clear of the rooftop units and the dome vent. The
+interior's own ceiling is replaced by individual tiles; the storefront glass,
+blinds and window signs are hidden as each bay fails; the sign is re-hinged on
+its bottom front edge.
+
+It is an effect, not a fire-behaviour or structural model: spread speed, flame
+heights, timings, the joist spacing and the roof's construction are chosen or
+estimated to look right. Renders that look this real of a real, named business
+should not be published as if they were real.
+Test: `node --experimental-default-type=module tests/store-fire.mjs`.
+
+## Front stalls and ground flicker — 2026-11-29
+
+- **Front stalls** (`scripts/parked-cars.js`, owner request): the Cybertruck,
+  the orange PT Cruiser and the blue BMW M3 convertible are taken out of the
+  stalls in front of the store when the page loads (they are part of the
+  Blender model: instanced parts by their centre, merged meshes by cutting the
+  triangles inside each stall). The silver BMW sedans in the outer stalls stay.
+  Test: `node --experimental-default-type=module tests/parked-cars.mjs`.
+- **Ground flicker**: probing all 217,000 upward-facing ground triangles found
+  about 184 m² of the model's grass lying exactly on other ground in the same
+  mesh and material (0 cm apart), plus grass within 2-3 cm of a curb island and
+  the frontage walk. Those swap depth order as the camera moves, so grass
+  blinked in and out. The grass cell is now drawn about 20 depth-buffer steps
+  nearer (`scripts/lawn.js`: a polygon offset that applies only to the grass
+  cell), and the camera's near plane moves out with its height (0.1 m at street
+  level and inside, up to 2 m in the plans), which makes depth 10-20x more
+  precise in the high views.
 
 ## Store interior — 2026-11-28 (plan and block-out; detailing waits for the owner)
 
