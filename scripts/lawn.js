@@ -25,7 +25,13 @@ export const LAWN = Object.freeze({
   // Straw tint of the dry patches (linear RGB) and how far they go toward it.
   dry: Object.freeze([0.34, 0.29, 0.12]), dryAmount: 0.42,
   // Brightness swings of patches, clumps, tufts and blades (fractions).
-  patch: 0.16, clump: 0.14, tuft: 0.1, blade: 0.16
+  patch: 0.16, clump: 0.14, tuft: 0.1, blade: 0.16,
+  // The model lays some grass exactly on other ground (same mesh, same
+  // material, 0 cm apart), which flickers as the camera moves. Grass is drawn
+  // this far nearer in clip-space depth (about 20 steps of a 24-bit depth
+  // buffer), so it always wins over a surface lying on it, like a polygon
+  // offset that only applies to the grass cell.
+  depthBias: 2.4e-6
 });
 
 export const LAWN_GLSL = /* glsl */`
@@ -71,16 +77,21 @@ if (vMapUv.x > lnCellMin && vMapUv.x < lnCellMax) {
 export function patchLawnMaterial(material, L = LAWN) {
   if (!material || material.userData.lawn) return false;
   material.userData.lawn = true;
+  material.userData.lawnBias = { value: L.depthBias };
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (sh, renderer) => {
     if (previous) previous(sh, renderer);
     Object.assign(sh.uniforms, {
       lnDry: { value: new THREE.Color(...L.dry) }, lnDryAmt: { value: L.dryAmount },
       lnPatch: { value: L.patch }, lnClump: { value: L.clump }, lnTuft: { value: L.tuft }, lnBlade: { value: L.blade },
-      lnCellMin: { value: L.cellMin }, lnCellMax: { value: L.cellMax }
+      lnCellMin: { value: L.cellMin }, lnCellMax: { value: L.cellMax }, lnDepthBias: material.userData.lawnBias
     });
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vLawnW;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vLawnW;\nuniform float lnCellMin, lnCellMax, lnDepthBias;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+  #ifdef USE_MAP
+  if (vMapUv.x > lnCellMin && vMapUv.x < lnCellMax) gl_Position.z -= lnDepthBias * gl_Position.w;
+  #endif`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
   {
     vec4 lw = vec4(transformed, 1.0);
